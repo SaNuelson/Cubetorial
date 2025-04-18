@@ -1,48 +1,43 @@
-import React, { useRef } from 'react';
-import { View } from 'react-native';
-import { ExpoWebGLRenderingContext, GLView } from 'expo-gl';
-import { Renderer } from 'expo-three';
-import * as THREE from 'three';
+import React, { useRef, useState } from 'react'
+import { Canvas, useFrame } from '@react-three/fiber/native'
+import Cube333 from '@/rubiks/Cube333';
+import { Vector3 } from 'three';
+import Cube333View from '@/rubiks/Cube333View';
+import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useSharedValue } from 'react-native-reanimated';
 
-export default function Index() {
-    const cubeRef = useRef<THREE.Mesh>();
+const rotationVector = new Vector3(1, -1, 0).normalize();
 
-    const onContextCreate = async (gl: ExpoWebGLRenderingContext) => {
-        const { drawingBufferWidth: width, drawingBufferHeight: height } = gl;
+export default function App() {
 
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
-        camera.position.z = 2;
+    const [selectedCubelet, setSelectedCubelet] = useState<number|undefined>()
 
-        const renderer = new Renderer({ gl });
-        renderer.setSize(width, height);
-        renderer.setClearColor(0x111111, 1);
+    const startPosition = useSharedValue<Vector3|undefined>(undefined)
 
-        const geometry = new THREE.BoxGeometry();
-        const material = new THREE.MeshStandardMaterial({ color: 0x00ff00 });
-        const cube = new THREE.Mesh(geometry, material);
-        scene.add(cube);
-        cubeRef.current = cube;
+    const panGesture = Gesture.Pan()
+        .onUpdate((e) => {
+            if (startPosition.value !== undefined || selectedCubelet === undefined)
+                return;
+            startPosition.value = new Vector3(e.x, e.y, 0);
+        })
+        .onEnd((e) => {
+            if (startPosition.value === undefined || selectedCubelet === undefined)
+                return;
 
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
-        scene.add(ambientLight);
+            const delta = new Vector3(e.x - startPosition.value!.x, e.y - startPosition.value!.y);
 
-        const animate = () => {
-            requestAnimationFrame(animate);
-
-            cube.rotation.x += 0.01;
-            cube.rotation.y += 0.01;
-
-            renderer.render(scene, camera);
-            gl.endFrameEXP();
-        };
-
-        animate();
-    };
+            console.log(`Pan gesture: ${selectedCubelet} - ${delta.x}, ${delta.y}`);
+        })
 
     return (
-        <View style={{ flex: 1 }}>
-            <GLView style={{ flex: 1 }} onContextCreate={onContextCreate} />
-        </View>
-    );
+        <GestureDetector gesture={panGesture}>
+            <Canvas>
+                <ambientLight intensity={Math.PI / 2} />
+                <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} decay={0} intensity={Math.PI} />
+                <pointLight position={[-10, -10, -10]} decay={0} intensity={Math.PI} />
+                <Cube333View
+                    onCubeSelected={setSelectedCubelet}/>
+            </Canvas>
+        </GestureDetector>
+    )
 }
