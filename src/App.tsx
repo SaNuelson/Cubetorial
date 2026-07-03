@@ -6,11 +6,11 @@ import {
   createRubik3Puzzle,
   createSkewbPuzzle,
 } from './domain/model';
-import { PuzzleScene } from './presentation/PuzzleScene';
+import { PuzzleScene } from './presentation/procedural/PuzzleScene';
 import {
   rubik3ViewDefinition,
   skewbViewDefinition,
-} from './presentation/proceduralViewDefinitions';
+} from './presentation/procedural/proceduralViewDefinitions';
 import type { PuzzleViewDefinition } from './presentation/puzzleViewDefinition';
 
 type PuzzleRuntime = {

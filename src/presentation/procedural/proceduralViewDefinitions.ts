@@ -1,5 +1,5 @@
-import { PuzzleFamily } from '../domain/model';
-import type { PuzzleViewDefinition } from './puzzleViewDefinition';
+import { PuzzleFamily } from '../../domain/model';
+import type { PuzzleViewDefinition } from '../puzzleViewDefinition';
 
 export const rubik3ViewDefinition: PuzzleViewDefinition = {
   family: PuzzleFamily.Rubik3,

@@ -1,6 +1,6 @@
 import { OrbitControls, Text } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
-import type { PuzzleState } from '../domain/model';
+import type { PuzzleState } from '../../domain/model';
 
 type PuzzleSceneProps = {
   readonly state: PuzzleState;
