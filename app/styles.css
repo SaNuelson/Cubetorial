@@ -32,16 +32,49 @@ select {
   color: inherit;
 }
 
-#root {
-  min-height: 100vh;
+a {
+  color: inherit;
 }
 
+.menu-shell,
 .app-shell {
   min-height: 100vh;
   padding: clamp(1rem, 2vw, 1.5rem);
   background:
     radial-gradient(circle at 15% 12%, rgba(55, 145, 180, 0.16), transparent 32rem),
     linear-gradient(135deg, #0f1216 0%, #192029 52%, #171914 100%);
+}
+
+.menu-shell {
+  display: grid;
+  place-items: center;
+}
+
+.menu-panel {
+  width: min(100%, 34rem);
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  background: rgba(17, 21, 27, 0.86);
+}
+
+.mode-list {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.mode-list a {
+  display: block;
+  padding: 0.9rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  background: #1a222b;
+  text-decoration: none;
+}
+
+.mode-list a:hover {
+  border-color: rgba(120, 215, 255, 0.7);
 }
 
 .workspace {
@@ -58,6 +91,12 @@ select {
   justify-content: space-between;
   padding-bottom: 0.75rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.topbar-actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
 }
 
 .eyebrow,
@@ -216,6 +255,11 @@ button small {
 
 @media (max-width: 900px) {
   .topbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .topbar-actions {
     align-items: stretch;
     flex-direction: column;
   }
