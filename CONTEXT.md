@@ -1,0 +1,81 @@
+# Cubetorial
+
+Cubetorial is an educational twisty-puzzle app centered on authored guides, puzzle state, and visual explanation.
+
+## Language
+
+**Guide**:
+An authored learning path for a puzzle, such as a beginner method or a case catalogue. A guide is educational content, not solver output.
+_Avoid_: Tutorial, lesson, walkthrough
+
+**Guide Player**:
+The surface where a user reads a guide while the puzzle view demonstrates the active explanation.
+_Avoid_: Sandbox, tutorial screen
+
+**Guide Section**:
+A major division of a guide, such as a solving phase or case family. It organizes blocks and may establish an initial puzzle state.
+_Avoid_: Chapter, module
+
+**Guide Block**:
+One coherent explanation unit with optional actions. It can be text-only, visual-only, or contain multiple moves.
+_Avoid_: Step, slide, move
+
+**Guide Action**:
+An authored instruction associated with an active block, such as a move, view focus, sticker highlight, or annotation.
+_Avoid_: Command, animation, script
+
+**State Setup**:
+An optional starting state for a section or block, established from solved or by continuing from the preceding state.
+_Avoid_: Scramble, reset
+
+**Puzzle**:
+A twisty puzzle with faces, pieces, slots, stickers, legal moves, and solved-state rules.
+_Avoid_: Cube (except for cube-specific discussion)
+
+**Puzzle Family**:
+A concrete supported kind of puzzle with its own topology and move set, such as Rubik3 or Skewb.
+_Avoid_: Cube type
+
+**Puzzle Reference**:
+A symbolic name in guide content identifying a puzzle family, move, slot, piece, sticker, or face.
+_Avoid_: Scene reference
+
+**Puzzle Model**:
+The definition of puzzle topology, state, legal moves, and validity rules.
+_Avoid_: Visual model
+
+**Puzzle State**:
+A particular arrangement and orientation of pieces in slots.
+_Avoid_: Scramble
+
+**Move**:
+A legal puzzle-native transformation expressed as transfers between slots and orientation changes.
+_Avoid_: Animation, view rotation
+
+**Piece**:
+A physical puzzle part that moves between slots and carries stickers.
+_Avoid_: Cubie, cubelet
+
+**Slot**:
+A position on the puzzle that can be occupied by a piece. Its identity stays fixed when a different piece occupies it.
+_Avoid_: Cell
+
+**Sticker**:
+A visible facelet on a piece, selectable by current slot or physical piece identity.
+_Avoid_: Color square
+
+**Face**:
+A named puzzle side or direction used by stickers, moves, and notation.
+_Avoid_: Side
+
+**Puzzle View**:
+The visible representation of a puzzle, including its movement and explanatory highlights.
+_Avoid_: Puzzle model
+
+**Visual Annotation**:
+A temporary visual explanation, such as a highlight, arrow, marker, ghost target, or text callout.
+_Avoid_: Decoration, gizmo
+
+**Sandbox**:
+A secondary surface for exploring a puzzle freely outside a guide.
+_Avoid_: Main mode
