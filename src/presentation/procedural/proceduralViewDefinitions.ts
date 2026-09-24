@@ -16,13 +16,13 @@ export const rubik3ViewDefinition: PuzzleViewDefinition = {
 export const skewbViewDefinition: PuzzleViewDefinition = {
   family: PuzzleFamily.Skewb,
   moves: [
-    { moveNotation: 'URF', title: 'Up Right Front', localPivot: [1, 1, 1], localAxis: [1, 1, 1], angleDegrees: 120 },
-    { moveNotation: 'UBR', title: 'Up Back Right', localPivot: [1, 1, -1], localAxis: [1, 1, -1], angleDegrees: 120 },
-    { moveNotation: 'ULB', title: 'Up Left Back', localPivot: [-1, 1, -1], localAxis: [-1, 1, -1], angleDegrees: 120 },
-    { moveNotation: 'UFL', title: 'Up Front Left', localPivot: [-1, 1, 1], localAxis: [-1, 1, 1], angleDegrees: 120 },
-    { moveNotation: 'DFR', title: 'Down Front Right', localPivot: [1, -1, 1], localAxis: [1, -1, 1], angleDegrees: 120 },
-    { moveNotation: 'DRB', title: 'Down Right Back', localPivot: [1, -1, -1], localAxis: [1, -1, -1], angleDegrees: 120 },
-    { moveNotation: 'DBL', title: 'Down Back Left', localPivot: [-1, -1, -1], localAxis: [-1, -1, -1], angleDegrees: 120 },
-    { moveNotation: 'DLF', title: 'Down Left Front', localPivot: [-1, -1, 1], localAxis: [-1, -1, 1], angleDegrees: 120 },
+    { moveNotation: 'URF', title: 'Up Right Front', localPivot: [0, 0, 0], localAxis: [1, 1, 1], angleDegrees: -120 },
+    { moveNotation: 'UBR', title: 'Up Back Right', localPivot: [0, 0, 0], localAxis: [1, 1, -1], angleDegrees: -120 },
+    { moveNotation: 'ULB', title: 'Up Left Back', localPivot: [0, 0, 0], localAxis: [-1, 1, -1], angleDegrees: -120 },
+    { moveNotation: 'UFL', title: 'Up Front Left', localPivot: [0, 0, 0], localAxis: [-1, 1, 1], angleDegrees: -120 },
+    { moveNotation: 'DFR', title: 'Down Front Right', localPivot: [0, 0, 0], localAxis: [1, -1, 1], angleDegrees: -120 },
+    { moveNotation: 'DRB', title: 'Down Right Back', localPivot: [0, 0, 0], localAxis: [1, -1, -1], angleDegrees: -120 },
+    { moveNotation: 'DBL', title: 'Down Back Left', localPivot: [0, 0, 0], localAxis: [-1, -1, -1], angleDegrees: -120 },
+    { moveNotation: 'DLF', title: 'Down Left Front', localPivot: [0, 0, 0], localAxis: [-1, -1, 1], angleDegrees: -120 },
   ],
 };

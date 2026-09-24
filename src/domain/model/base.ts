@@ -70,6 +70,23 @@ export class PuzzleState {
     if (this.piecesBySlotInternal.length !== puzzle.slots.length) {
       throw new Error('State must contain one piece for every puzzle slot.');
     }
+    const seen = new Set<number>();
+    this.piecesBySlotInternal.forEach((placed, index) => {
+      const piece = puzzle.pieces[placed.pieceIndex];
+      if (!Number.isInteger(placed.pieceIndex) || !piece || seen.has(placed.pieceIndex)) {
+        throw new Error('State must contain each piece exactly once.');
+      }
+      seen.add(placed.pieceIndex);
+      if (piece.kind.id !== puzzle.slots[index].kind.id ||
+          piece.kind.orientationCount !== puzzle.slots[index].kind.orientationCount) {
+        throw new Error('Piece does not fit its slot.');
+      }
+      if (!Number.isInteger(placed.orientation) || placed.orientation < 0 || placed.orientation >= piece.kind.orientationCount) {
+        throw new Error('Invalid piece orientation.');
+      }
+      Object.freeze(placed);
+    });
+    Object.freeze(this.piecesBySlotInternal);
   }
 
   get piecesBySlot() {
@@ -81,6 +98,7 @@ export class PuzzleState {
   }
 
   apply(move: PuzzleMove) {
+    this.puzzle.validateMove(move);
     const next = [...this.piecesBySlotInternal];
 
     for (const slotMove of move.slotMoves) {
@@ -153,6 +171,14 @@ export class Puzzle {
   }
 
   private validate() {
+    for (const items of [this.faces, this.pieces, this.slots]) {
+      if (new Set(items.map((item) => item.id)).size !== items.length || items.some((item) => !item.id)) {
+        throw new Error('Definition IDs must be nonempty and unique.');
+      }
+    }
+    if (new Set(this.moves.map((move) => move.notation)).size !== this.moves.length) {
+      throw new Error('Move notation must be unique.');
+    }
     if (this.pieces.length !== this.slots.length) {
       throw new Error('This simple draft expects one piece for every slot.');
     }
@@ -162,7 +188,36 @@ export class Puzzle {
       if (piece.kind.id !== slot.kind.id) {
         throw new Error(`Solved piece '${piece.id}' does not fit slot '${slot.id}'.`);
       }
+      for (const kind of [piece.kind, slot.kind]) {
+        if (!Number.isInteger(kind.orientationCount) || kind.orientationCount < 1) throw new Error('Invalid orientation count.');
+      }
+      if (piece.kind.orientationCount !== slot.kind.orientationCount) throw new Error('Incompatible piece kind.');
+      for (const ids of [piece.stickerFaceIds, slot.surfaceFaceIds]) {
+        if (!ids.length || new Set(ids).size !== ids.length || ids.some((id) => !this.faces.some((face) => face.id === id))) {
+          throw new Error('Invalid face references.');
+        }
+      }
     });
+    this.moves.forEach((move) => this.validateMove(move));
+  }
+
+  validateMove(move: PuzzleMove) {
+    const sources = new Set<number>();
+    const destinations = new Set<number>();
+    if (!move.notation || !move.slotMoves.length) throw new Error('Empty move.');
+    for (const transfer of move.slotMoves) {
+      const { sourceSlotIndex: source, destinationSlotIndex: destination, orientationDelta } = transfer;
+      if (!Number.isInteger(source) || !Number.isInteger(destination) || !this.slots[source] || !this.slots[destination] ||
+          sources.has(source) || destinations.has(destination) || !Number.isInteger(orientationDelta)) {
+        throw new Error('Invalid move permutation.');
+      }
+      const a = this.slots[source].kind;
+      const b = this.slots[destination].kind;
+      if (a.id !== b.id || a.orientationCount !== b.orientationCount) throw new Error('Move crosses incompatible slots.');
+      sources.add(source);
+      destinations.add(destination);
+    }
+    if ([...sources].some((source) => !destinations.has(source))) throw new Error('Move must permute the affected slots.');
   }
 }
 
