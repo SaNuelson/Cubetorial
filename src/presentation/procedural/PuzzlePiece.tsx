@@ -1,5 +1,5 @@
 import { Edges, Html } from '@react-three/drei';
-import { Quaternion, Vector3 } from 'three';
+import { Color, Quaternion, Vector3 } from 'three';
 import { faceColors, type piecePose, vector } from '../poses';
 import type { ViewEffects } from '../viewEffects';
 import type { PieceGeometry } from './geometry';
@@ -17,6 +17,7 @@ type PuzzlePieceProps = {
 export function PuzzlePiece({pose, geometry, effects, animation}: PuzzlePieceProps) {
     const rotation = pose.rotation.clone();
     const position = animation?.position ?? new Vector3();
+    const hasHighlight = effects.highlights.length > 0;
 
     if (animation) {
         rotation.premultiply(animation.rotation);
@@ -43,7 +44,7 @@ export function PuzzlePiece({pose, geometry, effects, animation}: PuzzlePiecePro
                         }}
                     >
                         <meshStandardMaterial
-                            color={faceColors[sticker.face]}
+                            color={stickerColor(sticker.face, hasHighlight && !highlighted)}
                             roughness={0.38}
                         />
                         {highlighted && (
@@ -89,4 +90,11 @@ export function PuzzlePiece({pose, geometry, effects, animation}: PuzzlePiecePro
             })}
         </group>
     );
+}
+
+const mutedStickerColor = new Color('#222222');
+
+export function stickerColor(face: string, muted: boolean) {
+    const color = new Color(faceColors[face]);
+    return muted ? color.lerp(mutedStickerColor, 0.75) : color;
 }

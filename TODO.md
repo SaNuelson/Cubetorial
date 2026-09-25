@@ -28,6 +28,8 @@ examples, and what you expect to happen are useful, but not required.
 
 ## Review
 
+- [ ] Guide highlights: mute non-selected stickers toward grey so selected
+  stickers remain readable when the cyan outline blends into the puzzle.
 - [ ] 3x3 White Cross guide: teach edge recognition, the daisy technique,
   center matching, representative insertions, and a final two-part check.
 

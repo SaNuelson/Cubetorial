@@ -99,7 +99,7 @@ for (const puzzle of ['3x3', 'skewb']) {
         await expect.poll(() => centerDistance(0)).toBeLessThan(2);
     });
 
-    test(`${puzzle}: focus animates and outlines preserve sticker colors`, async ({page}, info) => {
+    test(`${puzzle}: focus animates and highlights mute unselected stickers`, async ({page}, info) => {
         await page.goto(`/guides/${puzzle}/first-moves`);
         const canvas = page.locator('canvas');
         await expect(canvas).toBeVisible();
@@ -158,8 +158,10 @@ for (const puzzle of ['3x3', 'skewb']) {
         const after = await readColors();
         expect(before.red).toBeGreaterThan(100);
         expect(before.green).toBeGreaterThan(100);
-        expect(after.red).toBeGreaterThan(before.red * 0.9);
-        expect(after.green).toBeGreaterThan(before.green * 0.9);
+        expect(after.red).toBeGreaterThan(100);
+        expect(after.green).toBeGreaterThan(100);
+        expect(after.red).toBeLessThan(before.red * 0.5);
+        expect(after.green).toBeLessThan(before.green * 0.5);
         await page.screenshot({path: info.outputPath(`${puzzle}-outline.png`), fullPage: true});
     });
 }
