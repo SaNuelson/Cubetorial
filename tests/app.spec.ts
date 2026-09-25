@@ -56,6 +56,46 @@ for (const puzzle of ['3x3', 'skewb']) {
         expect(errors).toEqual([]);
     });
 
+    test(`${puzzle}: reader centers and executes blocks through both scroll limits`, async ({page}, info) => {
+        await page.goto(`/guides/${puzzle}/first-moves`);
+        const reader = page.locator('.guide-blocks');
+        const blocks = reader.locator('article');
+        await expect(blocks.first()).toBeVisible();
+        const count = await blocks.count();
+
+        const centerDistance = (index: number) => blocks.nth(index).evaluate((element) => {
+            const container = element.parentElement!;
+            const bounds = element.getBoundingClientRect();
+            return Math.abs(bounds.top + bounds.height / 2 -
+                (container.getBoundingClientRect().top + container.clientHeight / 2));
+        });
+        await expect.poll(() => centerDistance(0)).toBeLessThan(2);
+
+        await page.getByRole('button', {name: 'Next block', exact: true}).click();
+        await expect.poll(() => centerDistance(1)).toBeLessThan(2);
+        await expect(page.getByRole('status')).toContainText('Action 2 of 2');
+
+        // Wheel input exercises the reader itself, without clicking a block title.
+        const bounds = (await reader.boundingBox())!;
+        await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+        await page.mouse.wheel(0, 10000);
+        await expect(blocks.last()).toHaveAttribute('aria-current', 'step');
+        await expect.poll(() => centerDistance(count - 1)).toBeLessThan(2);
+        await expect(page.getByRole('button', {name: 'Play', exact: true})).toBeVisible();
+        // Both demonstration guides end with a text-only summary.
+        await expect(page.getByRole('status')).toContainText(`Block ${count} of ${count}`);
+        await page.screenshot({path: info.outputPath(`${puzzle}-reader-end.png`), fullPage: true});
+
+        await page.mouse.wheel(0, -10000);
+        await expect(blocks.first()).toHaveAttribute('aria-current', 'step');
+        await expect.poll(() => centerDistance(0)).toBeLessThan(2);
+        await expect(page.getByRole('status')).toContainText('Action 3 of 3');
+
+        const viewport = page.viewportSize()!;
+        await page.setViewportSize({...viewport, height: viewport.height + 120});
+        await expect.poll(() => centerDistance(0)).toBeLessThan(2);
+    });
+
     test(`${puzzle}: focus animates and outlines preserve sticker colors`, async ({page}, info) => {
         await page.goto(`/guides/${puzzle}/first-moves`);
         const canvas = page.locator('canvas');

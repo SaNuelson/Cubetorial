@@ -72,6 +72,36 @@ function Player({entry, guide, session, controller}: PlayerProps) {
         };
     }, [controller]);
 
+    useEffect(() => {
+        const container = reader.current;
+        if (!container) return;
+
+        // Keep both end blocks centerable, even when wrapping or resizing changes their height.
+        const observer = new ResizeObserver(() => {
+            const elements = blockElements.current;
+            const first = elements[0];
+            const last = elements[elements.length - 1];
+            if (!first || !last) return;
+
+            const halfHeight = container.clientHeight / 2;
+            container.style.setProperty('--start-buffer', `${Math.max(0, halfHeight - first.offsetHeight / 2)}px`);
+            container.style.setProperty('--end-buffer', `${Math.max(0, halfHeight - last.offsetHeight / 2)}px`);
+
+            suppressScroll.current = true;
+            centerBlock(container, elements[controller.getSnapshot().block]);
+            clearTimeout(scrollTimer.current);
+            scrollTimer.current = setTimeout(() => {
+                suppressScroll.current = false;
+            }, 150);
+        });
+
+        observer.observe(container);
+        blockElements.current.forEach((element) => {
+            if (element) observer.observe(element);
+        });
+        return () => observer.disconnect();
+    }, [controller]);
+
     function navigateToBlock(index: number) {
         const nextIndex = Math.max(0, Math.min(controller.blocks.length - 1, index));
 
@@ -82,7 +112,7 @@ function Player({entry, guide, session, controller}: PlayerProps) {
 
         const element = blockElements.current[nextIndex];
         if (element && reader.current) {
-            reader.current.scrollTop = element.offsetTop - reader.current.offsetTop - 12;
+            centerBlock(reader.current, element);
         }
 
         clearTimeout(scrollTimer.current);
@@ -101,7 +131,7 @@ function Player({entry, guide, session, controller}: PlayerProps) {
             return;
         }
 
-        const readingPosition = reader.current.getBoundingClientRect().top + 45;
+        const readingPosition = reader.current.getBoundingClientRect().top + reader.current.clientHeight / 2;
         const closestBlockIndex = findClosestBlock(blockElements.current, readingPosition);
 
         if (closestBlockIndex !== controller.getSnapshot().block) {
@@ -193,7 +223,8 @@ function findClosestBlock(elements: (HTMLElement | null)[], readingPosition: num
             return;
         }
 
-        const distance = Math.abs(element.getBoundingClientRect().top - readingPosition);
+        const bounds = element.getBoundingClientRect();
+        const distance = Math.abs(bounds.top + bounds.height / 2 - readingPosition);
         if (distance < closestDistance) {
             closestIndex = index;
             closestDistance = distance;
@@ -201,4 +232,12 @@ function findClosestBlock(elements: (HTMLElement | null)[], readingPosition: num
     });
 
     return closestIndex;
+}
+
+function centerBlock(container: HTMLElement, element: HTMLElement | null) {
+    if (!element) return;
+
+    const bounds = element.getBoundingClientRect();
+    const readingPosition = container.getBoundingClientRect().top + container.clientHeight / 2;
+    container.scrollTop += bounds.top + bounds.height / 2 - readingPosition;
 }

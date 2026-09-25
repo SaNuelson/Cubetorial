@@ -37,6 +37,8 @@ thumbnails from the actual models with `node tools/render-thumbnails.mjs` while 
 
 ## Documentation
 
+Use [TODO.md](TODO.md) for ideas, agreed tasks, and changes awaiting review.
+
 Start with the [documentation index](docs/index.md)
 and [current versus target assessment](docs/architecture/current-vs-target.md). [CONTEXT.md](CONTEXT.md) defines the
 domain vocabulary.
