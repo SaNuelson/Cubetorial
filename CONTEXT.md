@@ -32,6 +32,14 @@ punctuation. _Avoid_: Directive, source text
 An optional starting state for a section or block, established from solved or by continuing from the preceding state.
 _Avoid_: Scramble, reset
 
+**White Cross**:
+The four white edge pieces solved around the white center, with each second sticker also matching its adjacent center.
+It is a solving phase, not merely a white plus on one face.
+
+**Daisy**:
+A temporary arrangement with the four white edge stickers surrounding the yellow center. It is an intermediate technique
+for building the White Cross, not a solved state.
+
 **Puzzle**:
 A twisty puzzle with faces, pieces, slots, stickers, legal moves, and solved-state rules. _Avoid_: Cube (except for
 cube-specific discussion)

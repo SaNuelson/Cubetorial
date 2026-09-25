@@ -28,6 +28,9 @@ examples, and what you expect to happen are useful, but not required.
 
 ## Review
 
+- [ ] 3x3 White Cross guide: teach edge recognition, the daisy technique,
+  center matching, representative insertions, and a final two-part check.
+
 - [ ] Tutorial scrolling: activate the block nearest the reader's midpoint,
   with enough space above and below to center the first and last blocks.
 - [ ] Backward tutorial navigation: animate inverse rotations while scrolling

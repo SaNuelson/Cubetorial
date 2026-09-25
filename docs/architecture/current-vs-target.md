@@ -37,6 +37,7 @@ Updated 2026-09-25. The reference is actual Unity source, which has evolved beyo
 
 ## Next work
 
-Review guide pacing on a physical phone, author complete guides and translations, then add data-driven touch moves. New
+Review guide pacing on a physical phone, expand the White Cross vertical slice into complete guides and translations,
+then add data-driven touch moves. New
 puzzle families should arrive with parity fixtures and visual endpoint tests. Solvers, pattern matching, image import, a
 backend, and a guide editor remain future scope.
