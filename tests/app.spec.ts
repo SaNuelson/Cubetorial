@@ -42,8 +42,10 @@ for (const puzzle of ['3x3', 'skewb']) {
         page.on('pageerror', (error) => errors.push(error.message));
         await page.goto(`/guides/${puzzle}/first-moves`);
         await expect(page.locator('canvas')).toBeVisible();
+        await expect(page.locator('.guide-inline-action').first()).toBeVisible();
         await page.getByRole('button', {name: 'Play', exact: true}).click();
         await expect(page.getByRole('status')).toContainText('Action 3 of 3');
+        await expect(page.locator('.guide-inline-action.is-active')).toContainText('text ');
         await page.getByRole('button', {name: 'Next block', exact: true}).click();
         await expect(page.getByRole('status')).toContainText('Block 2');
         await expect(page.getByRole('status')).toContainText('Action 2 of 2');
@@ -160,6 +162,18 @@ for (const puzzle of ['3x3', 'skewb']) {
         await page.screenshot({path: info.outputPath(`${puzzle}-outline.png`), fullPage: true});
     });
 }
+
+test('a visible move sequence highlights its current atomic turn', async ({page}) => {
+    await page.goto('/guides/3x3/first-moves');
+    await page.getByLabel('Section').selectOption('A short sequence');
+    await expect(page.getByRole('status')).toContainText('Block 4');
+    await page.getByRole('button', {name: 'Next block', exact: true}).click();
+    await expect(page.getByRole('status')).toContainText('Action 4 of 4');
+
+    const sequence = page.locator('.guide-inline-action.is-active');
+    await expect(sequence).toContainText("move U R U' R'");
+    await expect(sequence.locator('.guide-action-token')).toHaveText("R'");
+});
 
 test('catalog, invalid routes and language filtering', async ({page}) => {
     await page.goto('/guides');

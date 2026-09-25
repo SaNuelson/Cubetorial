@@ -1,6 +1,5 @@
 import {
   type Guide,
-  type GuideAction,
   type GuideBlock,
   GuideError,
   type GuideSection,
@@ -20,6 +19,77 @@ export function parseSelector(text: string): StickerSelector {
 
 export function formatSelector(selector: StickerSelector) {
     return `${selector.target === 'piece' ? '@' : ''}${selector.pattern}${selector.extra ? '~' : ''}${selector.faces.length || !selector.pattern ? ':' : ''}${selector.faces.join('')}`;
+}
+
+const actionNames = new Set(['move', 'focus', 'show', 'text']);
+const legacyActionNames = new Set([...actionNames, 'face']);
+
+function appendBlockText(block: GuideBlock, text: string, line: number) {
+    const separator = block.body ? '\n' : '';
+    const lineStart = block.body.length + separator.length;
+    block.body += separator + text;
+
+    for (const match of text.matchAll(/`([^`\n]+)`/g)) {
+        const sourceText = match[1];
+        const sourceStart = lineStart + match.index + 1;
+        const sourceEnd = sourceStart + sourceText.length;
+        const command = /^(\S+)(?:\s+(.*))?$/.exec(sourceText);
+        const name = command?.[1] ?? '';
+        const payload = command?.[2] ?? '';
+
+        if (!actionNames.has(name)) {
+            console.warn(`Line ${line}: unknown inline guide directive '${name || sourceText}'.`);
+            continue;
+        }
+
+        try {
+            if (!payload) throw new Error(`Directive '${name}' needs a value.`);
+            const sharedSource = {
+                start: sourceStart,
+                end: sourceEnd,
+                tokenStart: sourceStart,
+                tokenEnd: sourceEnd,
+                text: sourceText,
+            };
+
+            if (name === 'move') {
+                const payloadStart = sourceText.indexOf(payload);
+                for (const token of payload.matchAll(/\S+/g)) {
+                    const tokenStart = sourceStart + payloadStart + token.index;
+                    block.actions.push({
+                        kind: 'move',
+                        notation: token[0],
+                        line,
+                        source: {...sharedSource, tokenStart, tokenEnd: tokenStart + token[0].length},
+                    });
+                }
+            }
+            if (name === 'focus') {
+                const parts = payload.split(/\s+/);
+                if (parts.length > 2) throw new Error('Focus accepts a target and optional up direction.');
+                block.actions.push({kind: 'focus', id: parts[0], up: parts[1], line, source: sharedSource});
+            }
+            if (name === 'show') block.actions.push({
+                kind: 'highlight',
+                selectors: payload.split(/\s+/).map(parseSelector),
+                line,
+                source: sharedSource,
+            });
+            if (name === 'text') {
+                const annotation = /^(\S+)\s+("(?:\\.|[^"\\])*")$/.exec(payload);
+                if (!annotation) throw new Error('Annotation requires a selector and quoted text.');
+                block.actions.push({
+                    kind: 'annotation',
+                    selector: parseSelector(annotation[1]),
+                    text: JSON.parse(annotation[2]) as string,
+                    line,
+                    source: sharedSource,
+                });
+            }
+        } catch (error) {
+            throw new GuideError(line, error instanceof Error ? error.message : String(error));
+        }
+    }
 }
 
 export function parseGuide(markdown: string): Guide {
@@ -75,32 +145,10 @@ export function parseGuide(markdown: string): Guide {
         } else if (text.startsWith('>')) {
             const directive = text.slice(1).trim();
             if (!directive) continue;
-            const [name, ...rest] = directive.split(/\s+/);
-            const payload = rest.join(' ');
+            const [name] = directive.split(/\s+/);
             try {
-                if (['move', 'face', 'show', 'text'].includes(name)) {
-                    if (!block) throw new Error('Actions require a block heading.');
-                    if (!payload) throw new Error(`Directive '${name}' needs a value.`);
-                    if (name === 'move') block.actions.push({kind: 'move', notation: payload, line});
-                    if (name === 'face') {
-                        if (rest.length > 2) throw new Error('Focus accepts a target and optional up direction.');
-                        block.actions.push({kind: 'focus', id: rest[0], up: rest[1], line});
-                    }
-                    if (name === 'show') block.actions.push({
-                        kind: 'highlight',
-                        selectors: rest.map(parseSelector),
-                        line,
-                    });
-                    if (name === 'text') {
-                        const annotation = /^(\S+)\s+("(?:\\.|[^"\\])*")$/.exec(payload);
-                        if (!annotation) throw new Error('Annotation requires a selector and quoted text.');
-                        block.actions.push({
-                            kind: 'annotation',
-                            selector: parseSelector(annotation[1]),
-                            text: JSON.parse(annotation[2]) as string,
-                            line,
-                        });
-                    }
+                if (legacyActionNames.has(name)) {
+                    throw new Error(`Action '${name}' must be embedded in the block text.`);
                 } else {
                     (block ?? ensureSection()).setup = {
                         fromSolved: directive.startsWith('#'),
@@ -112,26 +160,13 @@ export function parseGuide(markdown: string): Guide {
                 throw new GuideError(line, error instanceof Error ? error.message : String(error));
             }
         } else if (block) {
-            block.body += `${block.body ? '\n' : ''}${text}`;
+            appendBlockText(block, text, line);
         } else if (text) throw new GuideError(line, 'Paragraphs require a block heading.');
     }
     guide.sections.forEach((entry) => entry.blocks.forEach((item) => {
-        item.body = item.body.trim();
+        item.body = item.body.trimEnd();
     }));
     return guide;
-}
-
-function actionMarkdown(action: GuideAction) {
-    switch (action.kind) {
-        case 'move':
-            return `move ${action.notation}`;
-        case 'focus':
-            return `face ${action.id}${action.up ? ` ${action.up}` : ''}`;
-        case 'highlight':
-            return `show ${action.selectors.map(formatSelector).join(' ')}`;
-        case 'annotation':
-            return `text ${formatSelector(action.selector)} ${JSON.stringify(action.text)}`;
-    }
 }
 
 export function exportGuide(guide: Guide) {
@@ -143,7 +178,7 @@ export function exportGuide(guide: Guide) {
         for (const block of section.blocks) {
             lines.push(`### ${block.title}`);
             if (block.setup) lines.push(`> ${block.setup.fromSolved ? '# ' : ''}${block.setup.moves}`.trimEnd());
-            lines.push('', block.body, ...block.actions.map((action) => `> ${actionMarkdown(action)}`), '');
+            lines.push('', block.body, '');
         }
     }
     return lines.join('\n');

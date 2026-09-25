@@ -14,25 +14,18 @@ Explore a corner-axis turn and watch the centers travel between faces.
 ### Find the axis
 
 The Skewb turns around a line through a corner. Here the axis passes through the top, right, and front corner, called
-URF.
-
-> face URF U
-> show @URF
-> text @URF:F "The turning axis"
+URF. Use `focus URF U` to face it, `show @URF` to mark the physical corner, and
+`text @URF:F "The turning axis"` to label it.
 
 ### Centers move too
 
-Watch the green center. A URF turn carries it from the front face to the top, while the axis corner twists in place.
-
-> show @F
-> move URF
+Use `show @F` to follow the green center. Then `move URF` carries it from the front face to the top, while the axis
+corner twists in place.
 
 ### One turn back
 
-The inverse turn brings the center home. A Skewb move is a third of a full rotation, rather than the 3x3's quarter turn.
-
-> move URF'
-> show F
+The inverse turn `move URF'` brings the center home. A Skewb move is a third of a full rotation, rather than the 3x3's
+quarter turn. Use `show F` to confirm the center is home.
 
 ## Three turns make a cycle
 
@@ -40,11 +33,8 @@ The inverse turn brings the center home. A Skewb move is a third of a full rotat
 
 ### Complete the cycle
 
-This case begins one turn from solved. Two more turns around the same axis restore the original arrangement.
-
-> face URF U
-> move URF
-> move URF
+This case begins one turn from solved. First `focus URF U` on the axis, then `move URF URF` to restore the original
+arrangement with two more turns.
 
 ### Keep the distinction
 

@@ -6,6 +6,7 @@ import type { Guide } from '../../domain/guides/types';
 import type { PuzzleEntry } from '../puzzleCatalog';
 import { PuzzleSession } from '../puzzleSession';
 import { compileGuide } from './compileGuide';
+import { GuideBlockBody } from './GuideBlockBody';
 import { GuideController } from './guideController';
 import { PlaybackControls } from './PlaybackControls';
 
@@ -191,7 +192,9 @@ function Player({entry, guide, session, controller}: PlayerProps) {
                             const isActive = index === snapshot.block;
                             const startsSection = index === 0 ||
                                 controller.blocks[index - 1].section !== item.section;
-                            const paragraphs = item.block.body.split(/\n\s*\n/);
+                            const activeAction = isActive
+                                ? snapshot.busy ? snapshot.action : snapshot.action > 0 ? snapshot.action - 1 : undefined
+                                : undefined;
 
                             return (
                                 <article
@@ -209,9 +212,7 @@ function Player({entry, guide, session, controller}: PlayerProps) {
                                         <h2>{item.block.title}</h2>
                                     </button>
 
-                                    {paragraphs.map((paragraph, paragraphIndex) => (
-                                        <p key={paragraphIndex}>{paragraph}</p>
-                                    ))}
+                                    <GuideBlockBody block={item.block} activeAction={activeAction}/>
                                 </article>
                             );
                         })}

@@ -22,7 +22,7 @@ _Avoid_: Step, slide, move
 
 **Guide Action**:
 An authored instruction in a guide block, such as a move, view focus, sticker highlight, or annotation. Actions are
-part of the explanation rather than an invisible script. _Avoid_: Command, animation, hidden directive
+visible inline parts of the explanation rather than an invisible script. _Avoid_: Command, animation, hidden directive
 
 **State Setup**:
 An optional starting state for a section or block, established from solved or by continuing from the preceding state.

@@ -17,13 +17,9 @@ examples, and what you expect to happen are useful, but not required.
 
 ## Discuss
 
-- [ ] Replace hidden block actions with inline guide actions embedded in prose.
-  Proposed syntax uses recognized commands inside Markdown code spans, such as
-  `` `focus URF` `` and `` `move R U R2` ``. A visible move sequence should
-  compile into atomic turns so the currently animating rotation can be
-  highlighted within the sentence. Decide how focus, highlights, annotations,
-  setup directives, and reverse playback should appear and behave before
-  migrating the parser and bundled guides.
+- [ ] Explore non-action puzzle references such as `` `R` ``. Decide how
+  authoring distinguishes faces, moves, pieces, slots, and stickers before
+  making references interactive or clickable.
 
 ## Ready
 
@@ -36,6 +32,9 @@ examples, and what you expect to happen are useful, but not required.
 - [ ] Backward tutorial navigation: animate inverse rotations while scrolling
   to earlier blocks instead of jumping directly to their state. The destination
   block becomes active before reconstruction begins.
+- [ ] Inline guide actions: execute recognized Markdown code spans, show every
+  action in its explanatory sentence, and highlight the current atomic move.
+  Unknown spans remain visible and emit an authoring warning.
 
 ## Done
 

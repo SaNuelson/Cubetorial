@@ -15,8 +15,8 @@ while holding a physical puzzle. The primary experience is a mobile-first guide 
 ## Guide experience
 
 Keep the puzzle visible above the reading area, with reachable playback controls between them. A block contains a
-coherent explanation, not necessarily a single move. It may carry state setup, multiple moves, view focus, highlights,
-or annotations.
+coherent explanation, not necessarily a single move. Moves, view focus, highlights, and annotations appear inline in its
+prose so the active instruction can be tied to playback. A block or section may carry separate state setup.
 
 Scrolling activates the block nearest the reading position and executes its actions; scroll percentage does not directly
 scrub animation. Provide previous/next block, previous/next action, and play/pause or replay. Sections should form a

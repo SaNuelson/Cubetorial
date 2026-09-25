@@ -1,7 +1,8 @@
 # Guide Markdown compatibility
 
-The TypeScript parser/exporter implements the Unity heading/directive format. Bundled Markdown lives in `src/content/`;
-catalog entries supply puzzle URL ID, guide slug, and language. An in-app authoring editor is not implemented.
+The TypeScript parser/exporter uses Markdown headings, setup directives, and inline guide actions. Bundled Markdown lives
+in `src/content/`; catalog entries supply puzzle URL ID, guide slug, and language. An in-app authoring editor is not
+implemented.
 
 ## Metadata and structure
 
@@ -30,22 +31,37 @@ contract is ported and tested.
 Language is catalog metadata. Selection defaults to English and persists locally; unavailable languages show no guides
 rather than silently falling back.
 
-## Setup and actions
+## State setup
 
-Quoted directive lines belong to the current section or block:
+Quoted directive lines establish a section or block's starting state:
 
-| Directive                                           | Meaning                                     |
-|-----------------------------------------------------|---------------------------------------------|
-| `> # R U R' U'`                                     | Load solved state, then apply setup moves   |
-| `> R U R' U'`                                       | Apply setup moves to the preceding state    |
-| `> move U`                                          | Apply a move during playback                |
-| `> face F`                                          | Focus the view on a piece or face reference |
-| `> show DF~:F`                                      | Highlight selected stickers                 |
-| `> text DF~:F "These faces need to be solved next"` | Annotate selected stickers                  |
+| Directive       | Meaning                                   |
+|-----------------|-------------------------------------------|
+| `> # R U R' U'` | Load solved state, then apply setup moves |
+| `> R U R' U'`   | Apply setup moves to the preceding state  |
 
 With no setup, continue the inherited state. The player validates and resolves references; parsing needs no
-model/rendering instances. `> face F U` supports an optional up direction, as implemented in the actual Unity source.
-Piece focus resolves the occupied slot.
+model/rendering instances.
+
+## Inline actions
+
+Executable actions are embedded in the explanation as Markdown code spans. They remain visible to the reader and run in
+the order in which they occur in the text.
+
+```markdown
+To follow the corner, `focus URF U`, keep `show @URF` on it, then use `move R U R2`.
+```
+
+| Inline action                                           | Meaning                                      |
+|---------------------------------------------------------|----------------------------------------------|
+| `` `move R U R2` ``                                     | Apply one or more moves in sequence          |
+| `` `focus F U` ``                                       | Focus a piece or face, with optional up axis |
+| `` `show DF~:F` ``                                      | Highlight selected stickers                  |
+| `` `text DF~:F "These faces are next"` ``               | Annotate selected stickers                   |
+
+A move sequence compiles into atomic turns so playback can highlight the current token. Other actions highlight their
+whole code span. Piece focus resolves the occupied slot. A code span without a recognized directive remains ordinary
+visible code and emits an authoring warning. Hidden action directives such as `> move R` are invalid.
 
 ## Sticker selectors
 
@@ -70,6 +86,6 @@ uses the same face letters.
 
 ## Migration checks
 
-Tests cover the Unity import fixture, bundled-guide round trips, quoted annotations, focus up direction, multiple
-highlights, selector resolution, and playback cancellation. Malformed directives and unresolved references report source
-lines. Authored text is not executable markup.
+Tests cover the migrated Unity fixture, bundled-guide round trips, source-bound move sequences, unknown-code warnings,
+quoted annotations, focus up direction, multiple highlights, selector resolution, and playback cancellation. Malformed
+actions and unresolved references report source lines. Only recognized inline directives are executable.

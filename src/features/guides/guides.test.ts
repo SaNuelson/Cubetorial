@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { exportGuide, parseGuide, parseSelector } from '../../domain/guides/markdown';
 import { createRubik3Puzzle } from '../../domain/model';
 import { applySequence } from '../../domain/model/sequence';
@@ -16,10 +16,8 @@ family: Rubik3
 Learn the basics.
 ## White Cross
 ### Insert Edge
-Put the edge in place.
+Put the edge in place with \`move F\`, then \`show UF:U\`.
 > # R U R'
-> move F
-> show UF:U
 `;
 
 it('ports the Unity parser fixture', () => {
@@ -29,7 +27,7 @@ it('ports the Unity parser fixture', () => {
     expect(guide.title).toBe('Beginner Method');
     expect(guide.description).toBe('Learn the basics.');
     const block = guide.sections[0].blocks[0];
-    expect(block.body).toBe('Put the edge in place.');
+    expect(block.body).toBe('Put the edge in place with `move F`, then `show UF:U`.');
     expect(block.setup).toMatchObject({fromSolved: true, moves: 'R U R\''});
     expect(block.actions[0]).toMatchObject({kind: 'move', notation: 'F'});
     expect(block.actions[1]).toMatchObject({
@@ -67,8 +65,26 @@ it('reports malformed annotations, unknown moves, and misplaced paragraphs', () 
     expect(() => compileGuide(parseGuide(fixture + '> move Q'), createRubik3Puzzle())).toThrow(/Line/);
 });
 it('preserves annotation escapes, multiple highlights, and focus up direction', () => {
-    const guide = parseGuide(fixture + '> face F U\n> show @URF:U DF~:F\n> text @URF:U "Say \\"hello\\""');
+    const extra = '\nUse `focus F U`, `show @URF:U DF~:F`, and `text @URF:U "Say \\"hello\\""`.';
+    const guide = parseGuide(fixture + extra);
     expect(withoutLines(parseGuide(exportGuide(guide)))).toEqual(withoutLines(guide));
+});
+it('keeps unknown inline code as text and reports an authoring warning', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const guide = parseGuide(fixture.replace('`move F`', '`R`'));
+
+    expect(guide.sections[0].blocks[0].body).toContain('`R`');
+    expect(guide.sections[0].blocks[0].actions).toHaveLength(1);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("unknown inline guide directive 'R'"));
+    warn.mockRestore();
+});
+it('expands a visible move sequence into source-bound atomic actions', () => {
+    const guide = parseGuide(fixture.replace('`move F`', '`move R U R2`'));
+    const actions = guide.sections[0].blocks[0].actions;
+
+    expect(actions.slice(0, 3).map((action) => action.kind === 'move' && action.notation)).toEqual(['R', 'U', 'R2']);
+    expect(actions[0].source.text).toBe('move R U R2');
+    expect(actions[0].source.tokenStart).toBeLessThan(actions[1].source.tokenStart);
 });
 it('handles replay, pause/resume, backwards navigation and cancellation', async () => {
     const guide = parseGuide(fixture);
@@ -105,10 +121,10 @@ Move between blocks.
 ## Sequence
 ### First move
 Turn right.
-> move R
+Use \`move R\`.
 ### Second move
 Turn up.
-> move U
+Use \`move U\`.
 `);
     const session = new PuzzleSession(createRubik3Puzzle());
     const blocks = compileGuide(guide, session.puzzle);

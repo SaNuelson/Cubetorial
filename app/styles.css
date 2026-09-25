@@ -432,6 +432,31 @@ select {
     white-space: pre-line;
 }
 
+.guide-block code {
+    padding: 2px 4px;
+    border: 1px solid #d5dadd;
+    border-radius: 3px;
+    background: #fff;
+    color: #343a3d;
+    font-size: 0.9em;
+}
+
+.guide-inline-action {
+    border-color: #9bcdbf;
+    color: #086c56;
+}
+
+.guide-inline-action.is-active {
+    border-color: #159775;
+    background: #e1f5ef;
+    box-shadow: 0 0 0 1px #159775;
+}
+
+.guide-action-token {
+    color: #064e40;
+    font-weight: 700;
+}
+
 .guide-block .section-label {
     font-size: 11px;
     color: #087d62;
