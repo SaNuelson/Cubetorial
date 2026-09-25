@@ -4,6 +4,13 @@ This is the target direct-manipulation specification. The current sandbox has mo
 scramble/reset, and Drei OrbitControls. Piece selection and drag-to-turn remain deferred; guides use action/block
 controls.
 
+## Guide playback
+
+Guide options persist locally. Auto-play controls whether focusing a forward block immediately begins its actions;
+manual Play remains available when it is off. Playback speed offers 0.5x, 1x, 1.5x, and 2x and applies consistently to
+puzzle turns, reverse reconstruction, camera focus, and visual-action dwell time. Focus is held until its camera movement
+finishes before the next authored action begins.
+
 ## Input priority
 
 1. UI consumes pointer input first.

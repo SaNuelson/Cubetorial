@@ -1,6 +1,7 @@
 import type { PuzzleState } from '../../domain/model';
 import { invertMove, type ResolvedMove } from '../../domain/model/sequence';
 import type { ViewEffects } from '../../presentation/viewEffects';
+import { FOCUS_DURATION_SECONDS, VISUAL_ACTION_DURATION_SECONDS } from '../../playback';
 import { PuzzleSession } from '../puzzleSession';
 import type { CompiledBlock } from './compileGuide';
 
@@ -13,13 +14,19 @@ type Snapshot = {
     revision: number;
 };
 
+type Delay = (seconds: number) => Promise<void>;
+
 export class GuideController {
     private listeners = new Set<() => void>();
     private generation = 0;
     private snapshot: Snapshot;
     private pending?: Promise<void>;
 
-    constructor(readonly session: PuzzleSession, readonly blocks: CompiledBlock[]) {
+    constructor(
+        readonly session: PuzzleSession,
+        readonly blocks: CompiledBlock[],
+        private readonly delay: Delay = wait,
+    ) {
         this.snapshot = {
             block: 0,
             action: 0,
@@ -60,11 +67,11 @@ export class GuideController {
         });
     }
 
-    navigate(block: number): Promise<void> {
+    navigate(block: number, autoPlay = true): Promise<void> {
         const target = Math.max(0, Math.min(this.blocks.length - 1, block));
         if (target >= this.snapshot.block) {
             this.seek(target);
-            this.play();
+            if (autoPlay) this.play();
             return Promise.resolve();
         }
 
@@ -202,19 +209,24 @@ export class GuideController {
     private async executeAction(blockIndex: number, actionIndex: number, generation: number) {
         const block = this.blocks[blockIndex];
         const move = block.moves[actionIndex];
+        const action = block.block.actions[actionIndex];
+        const boundary = block.boundaries[actionIndex + 1];
 
         if (move) {
             await this.session.play(move, false);
         } else {
-            // Visual-only actions still yield so next() can register its pending promise.
-            await Promise.resolve();
+            // Apply visual effects before waiting so the authored action remains visible on screen.
+            this.publish({effects: boundary.effects});
+            const duration = action.kind === 'focus'
+                ? FOCUS_DURATION_SECONDS
+                : VISUAL_ACTION_DURATION_SECONDS;
+            await this.delay(duration / this.session.getSnapshot().playbackRate);
         }
 
         if (generation !== this.generation) {
             return;
         }
 
-        const boundary = block.boundaries[actionIndex + 1];
         this.pending = undefined;
         this.publish({
             action: actionIndex + 1,
@@ -222,6 +234,10 @@ export class GuideController {
             effects: boundary.effects,
         });
     }
+}
+
+function wait(seconds: number) {
+    return new Promise<void>((resolve) => setTimeout(resolve, seconds * 1000));
 }
 
 function reverseMove(move: ResolvedMove): ResolvedMove {

@@ -130,6 +130,69 @@ select {
     font-size: 13px;
 }
 
+.guide-options {
+    position: relative;
+}
+
+.guide-options summary {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #d8dbdd;
+    border-radius: 4px;
+    background: #fff;
+    color: #4f5659;
+    cursor: pointer;
+    list-style: none;
+}
+
+.guide-options summary::-webkit-details-marker {
+    display: none;
+}
+
+.guide-options[open] summary,
+.guide-options summary:hover {
+    border-color: #159775;
+    color: #087d62;
+}
+
+.guide-options-panel {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 220px;
+    padding: 14px;
+    border: 1px solid #d8dbdd;
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgb(32 36 38 / 14%);
+}
+
+.guide-options-panel label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 13px;
+}
+
+.guide-options-panel label + label {
+    margin-top: 14px;
+}
+
+.guide-options-panel select {
+    min-height: 34px;
+    margin: 0;
+}
+
+.guide-option-toggle input {
+    width: 18px;
+    height: 18px;
+    accent-color: #159775;
+}
+
 .eyebrow, .section-label {
     font-size: 12px;
     text-transform: uppercase;

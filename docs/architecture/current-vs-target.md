@@ -12,7 +12,7 @@ Updated 2026-09-25. The reference is actual Unity source, which has evolved beyo
 | Session      | Committed state separate from animation, pause/resume, cancellation, reset, scramble, atomic undo/redo                     |
 | Navigation   | Catalog-backed puzzle/guide pickers, working players, invalid-ID handling                                                  |
 | Guides       | Markdown import/export, source-line errors, symbolic-reference resolution, deterministic action boundaries                 |
-| Playback     | Action/block navigation, play/pause, replay, reading-position activation, focus, highlights, annotations                   |
+| Playback     | Action/block navigation, play/pause, replay, persistent auto-play and speed options, timed visual actions                 |
 | Content      | Two short English demonstrations, language filtering and persistent selection                                              |
 | Checks       | Unit tests, TypeScript build, ESLint, desktop/mobile Playwright and canvas-pixel checks                                    |
 

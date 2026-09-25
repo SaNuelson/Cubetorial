@@ -1,13 +1,15 @@
 import { ArrowLeft } from 'lucide-react';
-import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router';
 import PuzzleViewer from '../../components/PuzzleViewer';
 import type { Guide } from '../../domain/guides/types';
+import { playbackRates, type PlaybackRate } from '../../playback';
 import type { PuzzleEntry } from '../puzzleCatalog';
 import { PuzzleSession } from '../puzzleSession';
 import { compileGuide } from './compileGuide';
 import { GuideBlockBody } from './GuideBlockBody';
 import { GuideController } from './guideController';
+import { GuideOptions, type GuideOptionsValue } from './GuideOptions';
 import { PlaybackControls } from './PlaybackControls';
 
 type GuidePlayerProps = {
@@ -19,6 +21,9 @@ type PlayerProps = GuidePlayerProps & {
     session: PuzzleSession;
     controller: GuideController;
 };
+
+const defaultOptions: GuideOptionsValue = {autoPlay: true, playbackRate: 1};
+const optionsStorageKey = 'cubetorial.guide-options';
 
 export function GuidePlayer({entry, guide}: GuidePlayerProps) {
     const compiled = useMemo(() => {
@@ -63,9 +68,29 @@ function Player({entry, guide, session, controller}: PlayerProps) {
     const suppressScroll = useRef(false);
     const navigationTarget = useRef<number>();
     const scrollTimer = useRef<ReturnType<typeof setTimeout>>();
+    const [options, setOptions] = useState(defaultOptions);
 
     const activeBlock = controller.blocks[snapshot.block];
     const sections = [...new Set(controller.blocks.map((block) => block.section))];
+
+    useEffect(() => {
+        const saved = localStorage.getItem(optionsStorageKey);
+        if (!saved) return;
+        try {
+            const stored = JSON.parse(saved) as Partial<GuideOptionsValue>;
+            const playbackRate = playbackRates.includes(stored.playbackRate as PlaybackRate)
+                ? stored.playbackRate as PlaybackRate
+                : defaultOptions.playbackRate;
+            const next = {
+                autoPlay: stored.autoPlay ?? defaultOptions.autoPlay,
+                playbackRate,
+            };
+            setOptions(next);
+            session.setPlaybackRate(next.playbackRate);
+        } catch {
+            localStorage.removeItem(optionsStorageKey);
+        }
+    }, [session]);
 
     useEffect(() => {
         return () => {
@@ -73,6 +98,12 @@ function Player({entry, guide, session, controller}: PlayerProps) {
             clearTimeout(scrollTimer.current);
         };
     }, [controller]);
+
+    function updateOptions(next: GuideOptionsValue) {
+        setOptions(next);
+        session.setPlaybackRate(next.playbackRate);
+        localStorage.setItem(optionsStorageKey, JSON.stringify(next));
+    }
 
     useEffect(() => {
         const container = reader.current;
@@ -110,7 +141,7 @@ function Player({entry, guide, session, controller}: PlayerProps) {
         // Explicit navigation also scrolls the reader; ignore its resulting scroll event.
         suppressScroll.current = true;
         navigationTarget.current = nextIndex;
-        void controller.navigate(nextIndex).finally(() => {
+        void controller.navigate(nextIndex, options.autoPlay).finally(() => {
             if (navigationTarget.current === nextIndex) navigationTarget.current = undefined;
         });
 
@@ -143,7 +174,7 @@ function Player({entry, guide, session, controller}: PlayerProps) {
             closestBlockIndex !== navigationTarget.current
         ) {
             navigationTarget.current = closestBlockIndex;
-            void controller.navigate(closestBlockIndex).finally(() => {
+            void controller.navigate(closestBlockIndex, options.autoPlay).finally(() => {
                 if (navigationTarget.current === closestBlockIndex) navigationTarget.current = undefined;
             });
         }
@@ -158,6 +189,7 @@ function Player({entry, guide, session, controller}: PlayerProps) {
                 </Link>
                 <h1>{guide.title}</h1>
                 <span className="mode-label">{entry.name}</span>
+                <GuideOptions value={options} onChange={updateOptions}/>
             </header>
 
             <div className="guide-layout">

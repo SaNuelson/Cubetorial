@@ -44,6 +44,7 @@ for (const puzzle of ['3x3', 'skewb']) {
         await expect(page.locator('canvas')).toBeVisible();
         await expect(page.locator('.guide-inline-action').first()).toBeVisible();
         await page.getByRole('button', {name: 'Play', exact: true}).click();
+        await expect(page.locator('.guide-inline-action.is-active')).toHaveText('face URF');
         await expect(page.getByRole('status')).toContainText('Action 3 of 3');
         await expect(page.locator('.guide-inline-action.is-active')).toContainText('label ');
         await page.getByRole('button', {name: 'Next block', exact: true}).click();
@@ -186,6 +187,24 @@ test('inline actions hide authoring syntax behind reader-facing labels', async (
     ]);
     await expect(activeBlock).not.toContainText('focus URF');
     await expect(activeBlock).not.toContainText('@URF');
+});
+
+test('guide options persist auto-play and playback speed', async ({page}, info) => {
+    await page.goto('/guides/3x3/first-moves');
+    await page.getByLabel('Guide options').click();
+    await page.getByLabel('Auto-play').uncheck();
+    await page.getByLabel('Playback speed').selectOption('2');
+
+    await page.getByRole('button', {name: 'Next block', exact: true}).click();
+    await expect(page.getByRole('status')).toContainText('Block 2 of 6 · Action 0 of 2');
+    await page.getByRole('button', {name: 'Play', exact: true}).click();
+    await expect(page.getByRole('status')).toContainText('Action 2 of 2');
+
+    await page.reload();
+    await page.getByLabel('Guide options').click();
+    await expect(page.getByLabel('Auto-play')).not.toBeChecked();
+    await expect(page.getByLabel('Playback speed')).toHaveValue('2');
+    await page.screenshot({path: info.outputPath('guide-options.png'), fullPage: true});
 });
 
 test('catalog, invalid routes and language filtering', async ({page}) => {

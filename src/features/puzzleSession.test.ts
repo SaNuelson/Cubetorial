@@ -36,3 +36,16 @@ it('cancels active work on reset and rejects conflicting input', async () => {
     expect(session.getSnapshot().state.isSolved()).toBe(true);
     expect(session.getSnapshot().canUndo).toBe(false);
 });
+
+it('applies playback speed to an active move', async () => {
+    const session = new PuzzleSession(createRubik3Puzzle());
+    session.setPlaybackRate(2);
+    const playing = session.play(resolveMove(session.puzzle, 'R'));
+
+    session.tick(0.17);
+    expect(session.getSnapshot().transition?.progress).toBeLessThan(1);
+    session.tick(0.02);
+
+    expect(await playing).toBe(true);
+    expect(session.getSnapshot().transition).toBeUndefined();
+});

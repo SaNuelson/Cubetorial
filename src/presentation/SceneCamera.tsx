@@ -3,10 +3,9 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import type { Camera } from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
+import { FOCUS_DURATION_SECONDS, type PlaybackRate } from '../playback';
 import { focusCameraPose, interpolateCameraPose, type CameraPose } from './cameraTransition';
 import type { ViewEffects } from './viewEffects';
-
-const FOCUS_DURATION_SECONDS = 0.55;
 
 type CameraFlight = {
     from: CameraPose;
@@ -17,9 +16,10 @@ type CameraFlight = {
 type SceneCameraProps = {
     focus: ViewEffects['focus'];
     viewKey?: string;
+    playbackRate: PlaybackRate;
 };
 
-export function SceneCamera({focus, viewKey}: SceneCameraProps) {
+export function SceneCamera({focus, viewKey, playbackRate}: SceneCameraProps) {
     const camera = useThree((state) => state.camera);
     const orbit = useRef<OrbitControlsImpl>(null);
     const flight = useRef<CameraFlight>();
@@ -54,7 +54,7 @@ export function SceneCamera({focus, viewKey}: SceneCameraProps) {
         if (!current) return;
 
         current.elapsed += Math.min(delta, 0.05);
-        const progress = current.elapsed / FOCUS_DURATION_SECONDS;
+        const progress = current.elapsed * playbackRate / FOCUS_DURATION_SECONDS;
         const pose = interpolateCameraPose(current.from, current.to, progress);
         applyCameraPose(camera, pose);
 

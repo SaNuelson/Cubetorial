@@ -1,5 +1,6 @@
 import type { Puzzle, PuzzleState } from '../domain/model';
 import { invertMove, type ResolvedMove, resolveMove } from '../domain/model/sequence';
+import { MOVE_DURATION_SECONDS, type PlaybackRate } from '../playback';
 
 export type Transition = { readonly action: ResolvedMove; readonly progress: number; readonly target: PuzzleState };
 export type SessionSnapshot = {
@@ -8,6 +9,7 @@ export type SessionSnapshot = {
     readonly paused: boolean;
     readonly canUndo: boolean;
     readonly canRedo: boolean;
+    readonly playbackRate: PlaybackRate;
 };
 
 export class PuzzleSession {
@@ -19,7 +21,13 @@ export class PuzzleSession {
     private snapshot: SessionSnapshot;
 
     constructor(readonly puzzle: Puzzle) {
-        this.snapshot = {state: puzzle.solvedState, paused: false, canUndo: false, canRedo: false};
+        this.snapshot = {
+            state: puzzle.solvedState,
+            paused: false,
+            canUndo: false,
+            canRedo: false,
+            playbackRate: 1,
+        };
     }
 
     subscribe = (listener: () => void) => {
@@ -48,6 +56,10 @@ export class PuzzleSession {
         this.publish({paused});
     }
 
+    setPlaybackRate(playbackRate: PlaybackRate) {
+        this.publish({playbackRate});
+    }
+
     play(action: ResolvedMove, record = true): Promise<boolean> {
         return this.start(action, () => {
             if (record) {
@@ -60,7 +72,8 @@ export class PuzzleSession {
     tick(seconds: number) {
         const transition = this.snapshot.transition;
         if (!transition || this.snapshot.paused) return;
-        const progress = Math.min(1, transition.progress + seconds / (0.36 * Math.abs(transition.action.turns)));
+        const duration = MOVE_DURATION_SECONDS * Math.abs(transition.action.turns);
+        const progress = Math.min(1, transition.progress + seconds * this.snapshot.playbackRate / duration);
         if (progress < 1) {
             this.publish({transition: {...transition, progress}});
             return;

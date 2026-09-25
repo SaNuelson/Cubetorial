@@ -36,6 +36,8 @@ examples, and what you expect to happen are useful, but not required.
 - [ ] Inline guide actions: execute recognized Markdown code spans, show every
   action in its explanatory sentence, and highlight the current atomic move.
   Unknown spans remain visible and emit an authoring warning.
+- [ ] Guide options: persist an auto-play toggle and 0.5x-2x playback speed,
+  applying timing consistently to moves, reverse playback, and camera focus.
 
 ## Done
 

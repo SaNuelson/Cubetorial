@@ -89,7 +89,7 @@ it('expands a visible move sequence into source-bound atomic actions', () => {
 it('handles replay, pause/resume, backwards navigation and cancellation', async () => {
     const guide = parseGuide(fixture);
     const session = new PuzzleSession(createRubik3Puzzle());
-    const controller = new GuideController(session, compileGuide(guide, session.puzzle));
+    const controller = new GuideController(session, compileGuide(guide, session.puzzle), async () => undefined);
     const initial = session.getSnapshot().state;
     controller.play();
     session.tick(0.1);
@@ -128,7 +128,7 @@ Use \`move U\`.
 `);
     const session = new PuzzleSession(createRubik3Puzzle());
     const blocks = compileGuide(guide, session.puzzle);
-    const controller = new GuideController(session, blocks);
+    const controller = new GuideController(session, blocks, async () => undefined);
 
     controller.seek(1);
     controller.play();
@@ -144,4 +144,46 @@ Use \`move U\`.
 
     expect(controller.getSnapshot()).toMatchObject({block: 0, action: 1, busy: false});
     expect(session.getSnapshot().state.piecesBySlot).toEqual(blocks[0].boundaries[1].state.piecesBySlot);
+});
+
+it('holds a focus action on screen before starting the following move', async () => {
+    const guide = parseGuide(`---
+family: Rubik3
+---
+# Focus timing
+Keep visual actions readable.
+## Section
+### Block
+Use \`focus F U\`, then \`move R\`.
+`);
+    const session = new PuzzleSession(createRubik3Puzzle());
+    let finishDelay: () => void = () => undefined;
+    const delay = vi.fn(() => new Promise<void>((resolve) => { finishDelay = resolve; }));
+    const controller = new GuideController(session, compileGuide(guide, session.puzzle), delay);
+
+    controller.play();
+    expect(controller.getSnapshot()).toMatchObject({action: 0, busy: true});
+    expect(controller.getSnapshot().effects.focus).toEqual({id: 'F', up: 'U'});
+    expect(delay).toHaveBeenCalledWith(0.55);
+    expect(session.getSnapshot().transition).toBeUndefined();
+
+    finishDelay();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(controller.getSnapshot().action).toBe(1);
+    expect(session.getSnapshot().transition?.action.base).toBe('R');
+});
+
+it('can focus a forward block without auto-playing its actions', () => {
+    const guide = parseGuide(fixture.replace('### Insert Edge', '### First block') + `
+### Second block
+Use \`move U\`.
+`);
+    const session = new PuzzleSession(createRubik3Puzzle());
+    const controller = new GuideController(session, compileGuide(guide, session.puzzle));
+
+    void controller.navigate(1, false);
+
+    expect(controller.getSnapshot()).toMatchObject({block: 1, action: 0, playing: false, busy: false});
+    expect(session.getSnapshot().transition).toBeUndefined();
 });

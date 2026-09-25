@@ -63,7 +63,11 @@ function Scene({session, definition, effects = emptyEffects, viewKey}: PuzzleSce
                 })}
             </group>
 
-            <SceneCamera focus={effects.focus} viewKey={viewKey}/>
+            <SceneCamera
+                focus={effects.focus}
+                viewKey={viewKey}
+                playbackRate={snapshot.playbackRate}
+            />
         </>
     );
 }
