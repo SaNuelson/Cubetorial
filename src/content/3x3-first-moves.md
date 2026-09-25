@@ -8,6 +8,7 @@ family: Rubik3
 Follow one corner, turn a face, and discover how a move can be undone.
 
 ## Pieces and places
+
 > #
 
 ### A piece and its home
@@ -33,6 +34,7 @@ The apostrophe means the inverse move. R followed by R' returns every affected p
 > show URF
 
 ## A short sequence
+
 > # R U R' U'
 
 ### Start from a known case
@@ -53,4 +55,5 @@ Undo the moves in reverse order, reversing each turn. The puzzle returns to solv
 
 ### Look for the idea
 
-Moves change where pieces are and how they are oriented. The physical pieces keep their colors, even as their positions change.
+Moves change where pieces are and how they are oriented. The physical pieces keep their colors, even as their positions
+change.

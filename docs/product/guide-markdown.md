@@ -1,6 +1,7 @@
 # Guide Markdown compatibility
 
-The TypeScript parser/exporter implements the Unity heading/directive format. Bundled Markdown lives in `src/content/`; catalog entries supply puzzle URL ID, guide slug, and language. An in-app authoring editor is not implemented.
+The TypeScript parser/exporter implements the Unity heading/directive format. Bundled Markdown lives in `src/content/`;
+catalog entries supply puzzle URL ID, guide slug, and language. An in-app authoring editor is not implemented.
 
 ## Metadata and structure
 
@@ -21,44 +22,54 @@ Learn a practical first method for solving a 3x3 cube.
 Find an edge that belongs in the white cross.
 ```
 
-`guideId` identifies the guide concept across language variants; `family` is a symbolic family reference. The first H1 is the title, with following text as description. H2 creates sections; deeper headings create blocks under the current section. Block paragraphs become explanation text. Do not assume arbitrary nested section semantics until the parser contract is ported and tested.
+`guideId` identifies the guide concept across language variants; `family` is a symbolic family reference. The first H1
+is the title, with following text as description. H2 creates sections; deeper headings create blocks under the current
+section. Block paragraphs become explanation text. Do not assume arbitrary nested section semantics until the parser
+contract is ported and tested.
 
-Language is catalog metadata. Selection defaults to English and persists locally; unavailable languages show no guides rather than silently falling back.
+Language is catalog metadata. Selection defaults to English and persists locally; unavailable languages show no guides
+rather than silently falling back.
 
 ## Setup and actions
 
 Quoted directive lines belong to the current section or block:
 
-| Directive | Meaning |
-| --- | --- |
-| `> # R U R' U'` | Load solved state, then apply setup moves |
-| `> R U R' U'` | Apply setup moves to the preceding state |
-| `> move U` | Apply a move during playback |
-| `> face F` | Focus the view on a piece or face reference |
-| `> show DF~:F` | Highlight selected stickers |
-| `> text DF~:F "These faces need to be solved next"` | Annotate selected stickers |
+| Directive                                           | Meaning                                     |
+|-----------------------------------------------------|---------------------------------------------|
+| `> # R U R' U'`                                     | Load solved state, then apply setup moves   |
+| `> R U R' U'`                                       | Apply setup moves to the preceding state    |
+| `> move U`                                          | Apply a move during playback                |
+| `> face F`                                          | Focus the view on a piece or face reference |
+| `> show DF~:F`                                      | Highlight selected stickers                 |
+| `> text DF~:F "These faces need to be solved next"` | Annotate selected stickers                  |
 
-With no setup, continue the inherited state. The player validates and resolves references; parsing needs no model/rendering instances. `> face F U` supports an optional up direction, as implemented in the actual Unity source. Piece focus resolves the occupied slot.
+With no setup, continue the inherited state. The player validates and resolves references; parsing needs no
+model/rendering instances. `> face F U` supports an optional up direction, as implemented in the actual Unity source.
+Piece focus resolves the occupied slot.
 
 ## Sticker selectors
 
-Selectors use `slot:faces` by default; `@` changes the target to physical piece identity. `~` permits extra face letters in the target ID.
+Selectors use `slot:faces` by default; `@` changes the target to physical piece identity. `~` permits extra face letters
+in the target ID.
 
-| Selector | Meaning |
-| --- | --- |
-| `URF:UR` | U and R stickers at the exact URF slot |
-| `@URF:UR` | Physical URF piece's U and R stickers wherever it is |
-| `URF` or `URF:` | Whole URF slot |
-| `@URF` or `@URF:` | Whole physical URF piece |
-| `:UR` | U and R stickers by current slot position |
-| `@:UR` | Physical stickers whose home faces include U or R |
-| `UR~:U` | U stickers at slots containing U and R, such as UR, URF, URB |
-| `@UR~:U` | U stickers on physical pieces whose home IDs contain U and R |
-| `DF~:F` | F stickers at slots containing D and F |
-| `@DF~:F` | F stickers on physical pieces whose home IDs contain D and F |
+| Selector          | Meaning                                                      |
+|-------------------|--------------------------------------------------------------|
+| `URF:UR`          | U and R stickers at the exact URF slot                       |
+| `@URF:UR`         | Physical URF piece's U and R stickers wherever it is         |
+| `URF` or `URF:`   | Whole URF slot                                               |
+| `@URF` or `@URF:` | Whole physical URF piece                                     |
+| `:UR`             | U and R stickers by current slot position                    |
+| `@:UR`            | Physical stickers whose home faces include U or R            |
+| `UR~:U`           | U stickers at slots containing U and R, such as UR, URF, URB |
+| `@UR~:U`          | U stickers on physical pieces whose home IDs contain U and R |
+| `DF~:F`           | F stickers at slots containing D and F                       |
+| `@DF~:F`          | F stickers on physical pieces whose home IDs contain D and F |
 
-These examples come from cube notation. Preserve family-specific reference resolution instead of assuming every puzzle uses the same face letters.
+These examples come from cube notation. Preserve family-specific reference resolution instead of assuming every puzzle
+uses the same face letters.
 
 ## Migration checks
 
-Tests cover the Unity import fixture, bundled-guide round trips, quoted annotations, focus up direction, multiple highlights, selector resolution, and playback cancellation. Malformed directives and unresolved references report source lines. Authored text is not executable markup.
+Tests cover the Unity import fixture, bundled-guide round trips, quoted annotations, focus up direction, multiple
+highlights, selector resolution, and playback cancellation. Malformed directives and unresolved references report source
+lines. Authored text is not executable markup.

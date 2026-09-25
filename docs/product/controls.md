@@ -1,6 +1,8 @@
 # Controls
 
-This is the target direct-manipulation specification. The current sandbox has move buttons, inverse moves, undo/redo, scramble/reset, and Drei OrbitControls. Piece selection and drag-to-turn remain deferred; guides use action/block controls.
+This is the target direct-manipulation specification. The current sandbox has move buttons, inverse moves, undo/redo,
+scramble/reset, and Drei OrbitControls. Piece selection and drag-to-turn remain deferred; guides use action/block
+controls.
 
 ## Input priority
 
@@ -8,7 +10,8 @@ This is the target direct-manipulation specification. The current sandbox has mo
 2. Pressing a piece starts move selection.
 3. Dragging outside the puzzle rotates the view after a small threshold.
 
-Ignore puzzle gestures during move animation. Guide playback may lock direct manipulation unless an interactive exercise explicitly enables it. Use touch and mouse pointer input; desktop right-drag view rotation is optional.
+Ignore puzzle gestures during move animation. Guide playback may lock direct manipulation unless an interactive exercise
+explicitly enables it. Use touch and mouse pointer input; desktop right-drag view rotation is optional.
 
 ## Move selection
 
@@ -18,10 +21,14 @@ Ignore puzzle gestures during move animation. Guide playback may lock direct man
 4. Select the nearest valid arrow once drag exceeds a threshold.
 5. On release, execute one puzzle-native move, or cancel if no clear selection exists.
 
-A physical piece's solved slot is not its current slot after a scramble. Selection must use current occupancy. One gesture performs one native move; double moves can be repeated gestures.
+A physical piece's solved slot is not its current slot after a scramble. Selection must use current occupancy. One
+gesture performs one native move; double moves can be repeated gestures.
 
 ## Interaction states
 
-Use explicit states: `Idle`, `ViewRotating`, `MoveChoosing`, `Animating`, and `GuideLocked`. A completed or cancelled gesture returns to idle; animation completes before another move starts. Pointer cancellation must also clear selection and visual affordances.
+Use explicit states: `Idle`, `ViewRotating`, `MoveChoosing`, `Animating`, and `GuideLocked`. A completed or cancelled
+gesture returns to idle; animation completes before another move starts. Pointer cancellation must also clear selection
+and visual affordances.
 
-The controller combines legal moves from the model with visual geometry from presentation. Do not hardcode 3x3 keyboard mappings into shared controls. Camera orbit changes the view; it is distinct from applying a puzzle move.
+The controller combines legal moves from the model with visual geometry from presentation. Do not hardcode 3x3 keyboard
+mappings into shared controls. Camera orbit changes the view; it is distinct from applying a puzzle move.

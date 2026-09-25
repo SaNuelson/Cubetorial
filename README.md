@@ -1,6 +1,7 @@
 # Cubetorial
 
-Cubetorial helps people learn twisty puzzles through authored explanations and synchronized puzzle visualization. This repository is the early TypeScript/web port of the Unity app, targeting phones first.
+Cubetorial helps people learn twisty puzzles through authored explanations and synchronized puzzle visualization. This
+repository is the early TypeScript/web port of the Unity app, targeting phones first.
 
 ## Stack and status
 
@@ -11,7 +12,8 @@ Cubetorial helps people learn twisty puzzles through authored explanations and s
 - Sandbox with orbit, inverse moves, undo/redo, scramble, and reset.
 - Markdown guide interpreter and deterministic guide player.
 
-Try `/sandbox/3x3`, `/sandbox/skewb`, or the two short English guides under `/guides`. Translations, complete beginner curricula, and piece-drag gestures remain future work.
+Try `/sandbox/3x3`, `/sandbox/skewb`, or the two short English guides under `/guides`. Translations, complete beginner
+curricula, and piece-drag gestures remain future work.
 
 ## Development
 
@@ -20,16 +22,24 @@ npm ci
 npm run dev
 ```
 
-Use the URL printed by the server (normally <http://127.0.0.1:5173/>). For a phone on the same WiFi, run `npm run dev:lan` and open `http://<your-PC-LAN-IP>:5174`. The PC must remain awake and its firewall must allow the connection.
+Use the URL printed by the server (normally <http://127.0.0.1:5173/>). For a phone on the same WiFi, run
+`npm run dev:lan` and open `http://<your-PC-LAN-IP>:5174`. The PC must remain awake and its firewall must allow the
+connection.
 
-`npm run build` generates route types, checks TypeScript, and builds the app. `npm run preview` serves `build/client`. Deploy that directory with SPA fallback to `index.html` for deep links.
+`npm run build` generates route types, checks TypeScript, and builds the app. `npm run preview` serves `build/client`.
+Deploy that directory with SPA fallback to `index.html` for deep links.
 
-`npm test` runs unit tests; `npm run lint` checks the source. `npm run test:e2e` runs desktop and phone tests using installed Microsoft Edge, starting a LAN server if necessary. Screenshots go to the ignored `test-results/` directory.
+`npm test` runs unit tests; `npm run lint` checks the source. `npm run test:e2e` runs desktop and phone tests using
+installed Microsoft Edge, starting a LAN server if necessary. Screenshots go to the ignored `test-results/` directory.
 
-[C# parity fixtures](tools/model-fixtures/README.md) make normal tests independent of Unity and .NET. Regenerate catalog thumbnails from the actual models with `node tools/render-thumbnails.mjs` while the LAN server is running.
+[C# parity fixtures](tools/model-fixtures/README.md) make normal tests independent of Unity and .NET. Regenerate catalog
+thumbnails from the actual models with `node tools/render-thumbnails.mjs` while the LAN server is running.
 
 ## Documentation
 
-Start with the [documentation index](docs/index.md) and [current versus target assessment](docs/architecture/current-vs-target.md). [CONTEXT.md](CONTEXT.md) defines the domain vocabulary.
+Start with the [documentation index](docs/index.md)
+and [current versus target assessment](docs/architecture/current-vs-target.md). [CONTEXT.md](CONTEXT.md) defines the
+domain vocabulary.
 
-`app/` owns routing and the app shell. `src/` contains the puzzle model, reusable presentation, and features. Temporary procedural visuals live under `src/presentation/procedural/`.
+`app/` owns routing and the app shell. `src/` contains the puzzle model, reusable presentation, and features. Temporary
+procedural visuals live under `src/presentation/procedural/`.
