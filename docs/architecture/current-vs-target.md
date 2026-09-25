@@ -1,39 +1,33 @@
 # Current versus target
 
-Assessment on 2026-09-24 against this repository and the local Unity README and Docs/. This describes source inspection, not verified behavioral parity with Unity.
+Updated 2026-09-25. The reference is actual Unity source, which has evolved beyond its older docs.
 
-The port retains the intended model/presentation separation. Its main gap is implementation coverage: navigation has replaced access to the earlier workbench, while the guide system has not been ported. Unity's implemented-feature list must not be read as this repository's status.
+## Implemented
 
-| Area | Current port | Target or gap |
-| --- | --- | --- |
-| Runtime | React Router framework mode, React, TypeScript, Vite; SPA mode | Browser replaces Unity; phone-first experience remains the goal |
-| Puzzle model | `src/domain/model/base.ts`, Rubik3 and Skewb factories; moves transfer pieces and update orientation | Preserve C# semantics; add parity and invariant tests before claiming a complete port |
-| Validation | State length, piece/slot count, solved kind compatibility, lookup errors | Full state/move validity and serialization are not implemented |
-| Puzzle view | `PuzzleScene.tsx` places labeled boxes by slot and colors each by its first sticker | Correct geometry, individual stickers, and visible orientation are missing |
-| Animation | Move metadata includes pivots, axes, and angles | Scene does not consume that metadata for animated turns; state changes immediately |
-| Workbench | `PuzzleWorkbench.tsx` contains family selection, move buttons, reset, and orbit camera | `guide.tsx` and `sandbox.tsx` wrappers are not in the active route config |
-| Navigation | Home, shared picker, guide list, dynamic player routes | Player routes currently show headings only |
-| Catalog | Hardcoded `3x3`, `Skewb`, `Pyraminx`, and `beginner` entries | No catalog, language filter, or unavailable-ID validation; Pyraminx has no model factory |
-| Guides | Placeholder `GuideViewer` and guide route | No guide types, content loader, Markdown parser, player, setup execution, or annotations |
-| Controls | OrbitControls and buttons in disconnected workbench | Slot-based pointer selection and touch gestures are unimplemented |
-| Verification | Build script generates route types and checks TypeScript | No automated model, guide, or browser test suite |
+| Area | Current behavior |
+| --- | --- |
+| Model | Rubik3/Skewb topology, moves, state transitions, structural validation, inverse/double moves and sequences |
+| Parity | C#-generated move-table fixtures and 30 intermediate mixed-sequence states per family, plus known-move and invariant tests |
+| Presentation | Procedural bodies and individually identified stickers; poses derived from slot/orientation; animated turns |
+| Session | Committed state separate from animation, pause/resume, cancellation, reset, scramble, atomic undo/redo |
+| Navigation | Catalog-backed puzzle/guide pickers, working players, invalid-ID handling |
+| Guides | Markdown import/export, source-line errors, symbolic-reference resolution, deterministic action boundaries |
+| Playback | Action/block navigation, play/pause, replay, reading-position activation, focus, highlights, annotations |
+| Content | Two short English demonstrations, language filtering and persistent selection |
+| Checks | Unit tests, TypeScript build, ESLint, desktop/mobile Playwright and canvas-pixel checks |
 
-## Practical drift
+## Differences and limits
 
-- Rendering ignores `PlacedPiece.orientation`; permutation changes alone do not establish a correct puzzle visualization.
-- Guide availability cannot yet be inferred from the placeholder lists. The shared picker is aligned with the desired UX, but both contexts currently expose the same entries.
-- The old workbench's `guide` mode is a boundary demonstration, not authored guide playback.
-- URL puzzle values (`3x3`, `Skewb`) and model family IDs (`Rubik3`, `Skewb`) need explicit catalog mapping when wired up.
-- Route comments still mention `/puzzles` although the configured public prefix is `/guides`.
-- `src/components/ PuzzleViewer.tsx` has a leading space in its filename and is a placeholder.
-- `preview` targets a server artifact despite SPA configuration; `lint` has no local ESLint setup. Neither should be advertised as a verified workflow.
+- Validation is stricter than C#: duplicate IDs/pieces, malformed permutations, incompatible slots, and invalid orientations are rejected. Physical reachability is not checked.
+- Current C# IDs are `Rubik3` and `Skewb`; some older Unity tests expect obsolete IDs. URL IDs are separately mapped to `3x3` and `skewb`.
+- Skewb views use -120 degrees around the outward corner axis, matching the move table; the original web placeholder's +120 was incorrect.
+- Centers have one logical orientation. Generated center geometry is rotationally symmetric, so no artificial center twists are added to the model.
+- Guide actions use a TypeScript union instead of reflection/ScriptableObjects. The grammar preserves headings and directives, not arbitrary nested sections or rich HTML.
+- Camera focus currently sets the view immediately. Moves are animated; annotations and highlights reset at block boundaries.
+- Piece selectors follow physical pieces. Slot selectors resolve current occupants at each action boundary; during animation, selected stickers travel with their pieces until the next boundary.
+- Pointer dragging orbits the camera. Piece-drag moves, candidate arrows, and saved progress are deferred.
+- Geometry represents external pieces/stickers, not a manufacturer's internal mechanism or polished imported artwork.
 
-## Suggested migration order
+## Next work
 
-1. Verify model parity with move/inverse, move-order, orientation, and invalid-state cases; use C# fixtures where possible.
-2. Connect catalog-backed player routes to reusable presentation, with explicit invalid-ID handling.
-3. Render individual stickers and orientation, then animate moves using view definitions.
-4. Port guide data and authoring format, resolving symbolic references in a separate player coordinator.
-5. Deliver one short replayable guide, then implement language filtering and the specified touch controls.
-
-This documentation update does not change runtime behavior or repair these gaps.
+Review guide pacing on a physical phone, author complete guides and translations, then add data-driven touch moves. New puzzle families should arrive with parity fixtures and visual endpoint tests. Solvers, pattern matching, image import, a backend, and a guide editor remain future scope.

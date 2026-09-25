@@ -1,18 +1,22 @@
-# Navigation prototype
+# Navigation and player flow
 
-The active route tree in `app/routes.ts` replaces Unity's NavigationGraph and screen cloning.
+Routes are explicitly registered in `app/routes.ts`. The shared puzzle picker renders its outlet when a child is active.
 
-| URL | Current screen |
+| URL | Screen |
 | --- | --- |
 | `/` | Guides or Sandbox |
-| `/guides` | Shared puzzle picker |
-| `/guides/:puzzle` | Hardcoded beginner guide entry |
-| `/guides/:puzzle/:guide` | Guide player placeholder |
-| `/sandbox` | Shared puzzle picker |
-| `/sandbox/:puzzle` | Sandbox player placeholder |
+| `/guides` | Puzzles with guides in the selected language |
+| `/guides/:puzzle` | Available guides for the puzzle and language |
+| `/guides/:puzzle/:guide` | Guide player |
+| `/sandbox` | All playable puzzles |
+| `/sandbox/:puzzle` | Sandbox player |
 
-`puzzles.tsx` infers mode from the URL and changes link destinations. It shows the picker only at the exact base path and renders `Outlet` for children. `guides.$puzzle.tsx` uses the same pattern for guide selection versus playback. Without an outlet, a matching child can remain invisible behind its parent screen.
+Canonical puzzle IDs are `3x3` and `skewb`; the original capitalized `Skewb` URL is also accepted. Both demos use `first-moves`. Unsupported IDs and paths show a not-found view.
 
-The intended picker filters guides by selected language and known guide availability; sandbox lists playable puzzles. Neither filtering nor a real catalog exists yet. The entries `Pyraminx` and `beginner` are placeholders, not support claims. Unknown dynamic IDs currently reach the same placeholder screens.
+Language defaults to English and persists in local storage when available. Unavailable languages produce an empty picker, without silent fallback. Only English content ships.
 
-The earlier `guide.tsx` and `sandbox.tsx` workbench wrappers are not registered. Do not infer route availability from filenames alone. The empty viewer components also do not yet connect those surfaces.
+Sandbox supports base/inverse moves, orbit, undo/redo, scramble, and reset. Move controls lock during animation; reset cancels it. Scramble starts a new state and clears history.
+
+The guide player keeps puzzle and controls visible alongside desktop text or above phone text. Explicit block navigation scrolls without duplicate activation; reading-position scrolling activates and plays a block. Section selection jumps to its first block. Playback stays within the active block instead of automatically scrolling onward.
+
+The disconnected workbench wrappers and empty viewer placeholders have been replaced by shared session/presentation components.

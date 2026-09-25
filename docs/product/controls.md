@@ -1,6 +1,6 @@
 # Controls
 
-This is the inherited target interaction specification, not current web behavior. The disconnected workbench currently offers move buttons and Drei OrbitControls.
+This is the target direct-manipulation specification. The current sandbox has move buttons, inverse moves, undo/redo, scramble/reset, and Drei OrbitControls. Piece selection and drag-to-turn remain deferred; guides use action/block controls.
 
 ## Input priority
 

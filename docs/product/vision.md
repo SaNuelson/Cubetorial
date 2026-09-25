@@ -21,10 +21,10 @@ Sections or blocks may establish a known initial state. Without setup they conti
 
 ## Selection and language
 
-Home offers Guides and Sandbox. Both reuse a puzzle picker: sandbox shows supported playable puzzles; guides shows only puzzles with available guides in the selected language. Guide identity is shared across language variants. Language selection, fallback, and persistence policies still need implementation and an explicit decision.
+Home offers Guides and Sandbox. Both reuse a puzzle picker: sandbox shows playable puzzles; guides shows puzzles with content in the selected language. Guide identity is shared across language variants. Language defaults to English and persists locally, without silent fallback. Only English demos currently ship.
 
 ## Scope
 
 Start with a short authored guide that makes its explanation visible. Support multiple puzzle families without adding abstractions solely for hypothetical puzzles. Rubik3 and Skewb have model factories today; 4x4, Pyraminx, and shapemods are future scope.
 
-Pattern queries, completion checks, arbitrary-scramble adaptation, solver integration, and image import are future capabilities. The current port does not implement the guide experience described here.
+Pattern queries, completion checks, arbitrary-scramble adaptation, solver integration, and image import are future capabilities. The port demonstrates playback with one short guide per puzzle; full learning paths still need authoring.

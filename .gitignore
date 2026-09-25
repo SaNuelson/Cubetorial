@@ -8,3 +8,5 @@ dist
 *.local
 test-results
 playwright-report
+tools/**/bin
+tools/**/obj

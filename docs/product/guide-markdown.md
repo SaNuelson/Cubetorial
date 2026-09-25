@@ -1,6 +1,6 @@
 # Guide Markdown compatibility
 
-This records the Unity guide authoring format as the compatibility target for a future TypeScript parser. No parser, guide assets, or import/export workflow exists in this port yet. Unity used Markdown to edit `TutorialGuide` assets; the web storage and authoring workflow is still undecided.
+The TypeScript parser/exporter implements the Unity heading/directive format. Bundled Markdown lives in `src/content/`; catalog entries supply puzzle URL ID, guide slug, and language. An in-app authoring editor is not implemented.
 
 ## Metadata and structure
 
@@ -23,7 +23,7 @@ Find an edge that belongs in the white cross.
 
 `guideId` identifies the guide concept across language variants; `family` is a symbolic family reference. The first H1 is the title, with following text as description. H2 creates sections; deeper headings create blocks under the current section. Block paragraphs become explanation text. Do not assume arbitrary nested section semantics until the parser contract is ported and tested.
 
-Language metadata and fallback are not specified by this header. Preserve existing content compatibility when deciding how the catalog identifies language variants.
+Language is catalog metadata. Selection defaults to English and persists locally; unavailable languages show no guides rather than silently falling back.
 
 ## Setup and actions
 
@@ -38,7 +38,7 @@ Quoted directive lines belong to the current section or block:
 | `> show DF~:F` | Highlight selected stickers |
 | `> text DF~:F "These faces need to be solved next"` | Annotate selected stickers |
 
-With no declared setup, continue the inherited state. The player resolves and validates symbolic references against the chosen puzzle. Parsing content must not require model or rendering instances. The optional up-direction argument for focus was only a future idea in Unity's docs.
+With no setup, continue the inherited state. The player validates and resolves references; parsing needs no model/rendering instances. `> face F U` supports an optional up direction, as implemented in the actual Unity source. Piece focus resolves the occupied slot.
 
 ## Sticker selectors
 
@@ -61,4 +61,4 @@ These examples come from cube notation. Preserve family-specific reference resol
 
 ## Migration checks
 
-Port Unity parser/exporter fixtures with the implementation. Verify metadata, heading boundaries, quoted annotation text, setup versus action handling, slot versus piece selectors, and round trips. Define diagnostics for malformed directives and unknown references before treating imported content as playable. Guide rendering must treat authored text as content, not executable code.
+Tests cover the Unity import fixture, bundled-guide round trips, quoted annotations, focus up direction, multiple highlights, selector resolution, and playback cancellation. Malformed directives and unresolved references report source lines. Authored text is not executable markup.
