@@ -28,8 +28,8 @@ Updated 2026-09-25. The reference is actual Unity source, which has evolved beyo
   twists are added to the model.
 - Guide actions use a TypeScript union instead of reflection/ScriptableObjects. The grammar preserves headings and
   directives, not arbitrary nested sections or rich HTML.
-- Camera focus currently sets the view immediately. Moves are animated; annotations and highlights reset at block
-  boundaries.
+- Camera focus uses a short eased orbit, respects reduced-motion preferences, and yields to manual dragging.
+  Highlights outline stickers without replacing their colors; annotations and highlights reset at block boundaries.
 - Piece selectors follow physical pieces. Slot selectors resolve current occupants at each action boundary; during
   animation, selected stickers travel with their pieces until the next boundary.
 - Pointer dragging orbits the camera. Piece-drag moves, candidate arrows, and saved progress are deferred.

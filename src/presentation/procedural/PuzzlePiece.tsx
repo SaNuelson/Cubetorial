@@ -1,6 +1,6 @@
-import { Html } from '@react-three/drei';
+import { Edges, Html } from '@react-three/drei';
 import { Quaternion, Vector3 } from 'three';
-import { faceColors, type piecePose } from '../poses';
+import { faceColors, type piecePose, vector } from '../poses';
 import type { ViewEffects } from '../viewEffects';
 import type { PieceGeometry } from './geometry';
 
@@ -44,10 +44,28 @@ export function PuzzlePiece({pose, geometry, effects, animation}: PuzzlePiecePro
                     >
                         <meshStandardMaterial
                             color={faceColors[sticker.face]}
-                            emissive={highlighted ? '#ffffff' : '#000000'}
-                            emissiveIntensity={highlighted ? 0.65 : 0}
                             roughness={0.38}
                         />
+                        {highlighted && (
+                            <group position={vector(sticker.face).multiplyScalar(0.004)}>
+                                <Edges
+                                    geometry={sticker.geometry}
+                                    color="#16282d"
+                                    lineWidth={5}
+                                    depthWrite={false}
+                                    toneMapped={false}
+                                    renderOrder={1}
+                                />
+                                <Edges
+                                    geometry={sticker.geometry}
+                                    color="#24d9ef"
+                                    lineWidth={2.5}
+                                    depthWrite={false}
+                                    toneMapped={false}
+                                    renderOrder={2}
+                                />
+                            </group>
+                        )}
                     </mesh>
                 );
             })}

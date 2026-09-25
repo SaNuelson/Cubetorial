@@ -55,6 +55,59 @@ for (const puzzle of ['3x3', 'skewb']) {
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         expect(errors).toEqual([]);
     });
+
+    test(`${puzzle}: focus animates and outlines preserve sticker colors`, async ({page}, info) => {
+        await page.goto(`/guides/${puzzle}/first-moves`);
+        const canvas = page.locator('canvas');
+        await expect(canvas).toBeVisible();
+
+        // Sample rendered frames while the first, focus-only action runs.
+        const frames = canvas.evaluate((element) => new Promise<number[]>((resolve) => {
+            const gl = element.getContext('webgl2')!;
+            const pixels = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4);
+            const hashes: number[] = [];
+            const startedAt = performance.now();
+            function capture() {
+                gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+                let hash = 0;
+                for (let i = 0; i < pixels.length; i += 64) {
+                    hash = (hash * 31 + pixels[i] * 3 + pixels[i + 1] * 5 + pixels[i + 2] * 7) | 0;
+                }
+                hashes.push(hash);
+                if (performance.now() - startedAt >= 2000) resolve(hashes);
+                else requestAnimationFrame(capture);
+            }
+            requestAnimationFrame(capture);
+        }));
+        await page.getByRole('button', {name: 'Next action', exact: true}).click();
+        const hashes = await frames;
+        expect(new Set(hashes).size).toBeGreaterThan(5);
+        expect(new Set(hashes.slice(-5)).size).toBe(1);
+
+        const readColors = () => canvas.evaluate((element) => {
+            const gl = element.getContext('webgl2')!;
+            const pixels = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4);
+            gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+            const counts = {red: 0, green: 0, cyan: 0};
+            for (let i = 0; i < pixels.length; i += 4) {
+                if (!pixels[i + 3]) continue;
+                const [r, g, b] = pixels.subarray(i, i + 3);
+                if (r > g * 1.5 && r > b * 1.5) counts.red++;
+                if (g > r * 1.3 && g > b * 1.2) counts.green++;
+                if (r < 100 && g > 160 && b > 170) counts.cyan++;
+            }
+            return counts;
+        });
+        const before = await readColors();
+        await page.getByRole('button', {name: 'Next action', exact: true}).click();
+        await expect.poll(async () => (await readColors()).cyan).toBeGreaterThan(30);
+        const after = await readColors();
+        expect(before.red).toBeGreaterThan(100);
+        expect(before.green).toBeGreaterThan(100);
+        expect(after.red).toBeGreaterThan(before.red * 0.9);
+        expect(after.green).toBeGreaterThan(before.green * 0.9);
+        await page.screenshot({path: info.outputPath(`${puzzle}-outline.png`), fullPage: true});
+    });
 }
 
 test('catalog, invalid routes and language filtering', async ({page}) => {
