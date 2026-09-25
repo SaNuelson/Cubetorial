@@ -184,7 +184,7 @@ test('inline actions hide authoring syntax behind reader-facing labels', async (
 
     await expect(activeBlock.locator('.guide-inline-action')).toHaveText([
         'face URF',
-        'highlight piece URF',
+        'piece URF',
         'label White, red, green',
     ]);
     await expect(activeBlock).not.toContainText('focus URF');

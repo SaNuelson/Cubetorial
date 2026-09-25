@@ -86,6 +86,24 @@ it('expands a visible move sequence into source-bound atomic actions', () => {
     expect(actions[0].source.text).toBe('move R U R2');
     expect(actions[0].source.tokenStart).toBeLessThan(actions[1].source.tokenStart);
 });
+it('parses a highlight alias without changing its selectors', () => {
+    const guide = parseGuide(fixture.replace(
+        '`show UF:U`',
+        '`show UF:U UR:U UB:U UL:U as "U edges"`',
+    ));
+    const action = guide.sections[0].blocks[0].actions[1];
+
+    expect(action).toMatchObject({
+        kind: 'highlight',
+        label: 'U edges',
+        selectors: [
+            {pattern: 'UF', faces: ['U']},
+            {pattern: 'UR', faces: ['U']},
+            {pattern: 'UB', faces: ['U']},
+            {pattern: 'UL', faces: ['U']},
+        ],
+    });
+});
 it('handles replay, pause/resume, backwards navigation and cancellation', async () => {
     const guide = parseGuide(fixture);
     const session = new PuzzleSession(createRubik3Puzzle());

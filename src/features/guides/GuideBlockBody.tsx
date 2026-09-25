@@ -82,18 +82,30 @@ function formatAction(action: GuideAction) {
                 ? `follow piece ${action.id.slice(1)}`
                 : `face ${action.id}`;
         case 'highlight':
-            return `highlight ${action.selectors.map(formatSelectorLabel).join(', ')}`;
+            return action.label ?? formatSelectorList(action.selectors);
         case 'annotation':
             return `label ${action.text}`;
     }
 }
 
+function formatSelectorList(selectors: StickerSelector[]) {
+    const groups = new Map<StickerSelector['target'], StickerSelector[]>();
+    for (const selector of selectors) {
+        groups.set(selector.target, [...(groups.get(selector.target) ?? []), selector]);
+    }
+    return [...groups].map(([target, entries]) =>
+        `${target} ${entries.map(formatSelectorLabel).join(', ')}`,
+    ).join('; ');
+}
+
 function formatSelectorLabel(selector: StickerSelector) {
-    const target = selector.target;
     const identity = selector.pattern
-        ? `${target} ${selector.pattern}${selector.extra ? '...' : ''}`
-        : `all ${target}s`;
-    return selector.faces.length ? `${selector.faces.join('/')} on ${identity}` : identity;
+        ? `${selector.pattern}${selector.extra ? '...' : ''}`
+        : 'all';
+    if (!selector.faces.length || (
+        !selector.extra && selector.faces.length === 1 && selector.faces[0] === selector.pattern
+    )) return identity;
+    return `${identity} (${selector.faces.join('/')})`;
 }
 
 function splitParagraphs(body: string) {

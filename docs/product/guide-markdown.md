@@ -57,6 +57,7 @@ To follow the corner, `focus URF U`, keep `show @URF` on it, then use `move R U 
 | `` `move R U R2` ``                                     | Apply one or more moves in sequence          |
 | `` `focus F U` ``                                       | Focus a piece or face, with optional up axis |
 | `` `show DF~:F` ``                                      | Highlight selected stickers                  |
+| `` `show UF:U UR:U UB:U UL:U as "U edges"` ``          | Highlight selectors using a readable alias  |
 | `` `text DF~:F "These faces are next"` ``               | Annotate selected stickers                   |
 
 A move sequence compiles into atomic turns so playback can highlight the current token. Other actions highlight their
@@ -64,8 +65,9 @@ whole code span. Piece focus resolves the occupied slot. A code span without a r
 visible code and emits an authoring warning. Hidden action directives such as `> move R` are invalid.
 
 The guide player formats executable spans for readers rather than displaying their source syntax. Moves show only their
-notation; focus reads as `face ...`; highlights identify pieces or slots without selector punctuation; annotations read
-as `label ...`. The Markdown source remains unchanged for round trips and authoring diagnostics.
+notation; focus reads as `face ...`; highlights use compact grouped labels such as `piece U, D, L, R, F, B`; annotations
+read as `label ...`. A highlight may end with `as "..."` to supply an Action Alias when generated text would be clumsy.
+The Markdown source remains unchanged for round trips and authoring diagnostics.
 
 ## Sticker selectors
 
@@ -84,6 +86,9 @@ in the target ID.
 | `@UR~:U`          | U stickers on physical pieces whose home IDs contain U and R |
 | `DF~:F`           | F stickers at slots containing D and F                       |
 | `@DF~:F`          | F stickers on physical pieces whose home IDs contain D and F |
+
+`U~:U` is the whole U-facing layer, including corners, edges, and the center. Use the four exact edge selectors when a
+guide needs only the cross edges, and add an Action Alias when that selector list should have a short reader-facing name.
 
 These examples come from cube notation. Preserve family-specific reference resolution instead of assuming every puzzle
 uses the same face letters.

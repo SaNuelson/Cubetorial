@@ -10,7 +10,7 @@ export type GuideActionSource = {
 export type GuideAction = (
     | { kind: 'move'; notation: string }
     | { kind: 'focus'; id: string; up?: string }
-    | { kind: 'highlight'; selectors: StickerSelector[] }
+    | { kind: 'highlight'; selectors: StickerSelector[]; label?: string }
     | { kind: 'annotation'; selector: StickerSelector; text: string }
     ) & { line: number; source: GuideActionSource };
 export type GuideBlock = { title: string; body: string; setup?: StateSetup; actions: GuideAction[]; line: number };

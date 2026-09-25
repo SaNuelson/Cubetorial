@@ -69,12 +69,18 @@ function appendBlockText(block: GuideBlock, text: string, line: number) {
                 if (parts.length > 2) throw new Error('Focus accepts a target and optional up direction.');
                 block.actions.push({kind: 'focus', id: parts[0], up: parts[1], line, source: sharedSource});
             }
-            if (name === 'show') block.actions.push({
-                kind: 'highlight',
-                selectors: payload.split(/\s+/).map(parseSelector),
-                line,
-                source: sharedSource,
-            });
+            if (name === 'show') {
+                const alias = /^(.*?)\s+as\s+("(?:\\.|[^"\\])*")$/.exec(payload);
+                const selectorText = (alias?.[1] ?? payload).trim();
+                if (!selectorText) throw new Error('Highlight requires at least one selector.');
+                block.actions.push({
+                    kind: 'highlight',
+                    selectors: selectorText.split(/\s+/).map(parseSelector),
+                    label: alias ? JSON.parse(alias[2]) as string : undefined,
+                    line,
+                    source: sharedSource,
+                });
+            }
             if (name === 'text') {
                 const annotation = /^(\S+)\s+("(?:\\.|[^"\\])*")$/.exec(payload);
                 if (!annotation) throw new Error('Annotation requires a selector and quoted text.');

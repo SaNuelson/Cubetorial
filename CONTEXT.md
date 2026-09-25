@@ -28,6 +28,10 @@ visible inline parts of the explanation rather than an invisible script. _Avoid_
 A reader-facing description of a guide action. It communicates intent without exposing authoring syntax or symbolic
 punctuation. _Avoid_: Directive, source text
 
+**Action Alias**:
+An author-supplied Action Label used when an automatically generated label would be awkward or overly technical. It
+changes only how the action reads, never what the action does. _Avoid_: Alternate action, display command
+
 **State Setup**:
 An optional starting state for a section or block, established from solved or by continuing from the preceding state.
 _Avoid_: Scramble, reset

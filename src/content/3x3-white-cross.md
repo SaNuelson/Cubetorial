@@ -13,13 +13,17 @@ Learn to find the four white edges, gather them around the yellow center, and ma
 
 ### Centers set the destination
 
-Centers do not trade places, so they tell us which color belongs on each face. Hold white on top and yellow on the
-bottom. Start with `focus U F`, then `show U:U` to mark the white center.
+Centers (`show @U @D @L @R @F @B`) do not trade places, so they tell us which color belongs on each face.
+
+### Solving from white to yellow
+
+Conventionally, beginner method starts solving the white face first. Hold it on top and yellow on the
+bottom. Start with `focus U F`, then `show U` to mark the white center.
 
 ### Find the four white edges
 
 The cross uses edges, not corners. The four pieces are white-green, white-red, white-blue, and white-orange. Here they
-are in their solved slots: `show UF:U UR:U UB:U UL:U`.
+are in their solved slots: `show UF:U UR:U UB:U UL:U as "U edges"`.
 
 ### Match both stickers
 
@@ -89,7 +93,8 @@ three prepared edges finish from the right, back, and left with `move R2 B2 L2`.
 
 ### Four white stickers
 
-Look down on the white face with `focus U F`. The edge stickers form a plus around the center: `show UF:U UR:U UB:U UL:U`.
+Look down on the white face with `focus U F`. The edge stickers form a plus around the center:
+`show UF:U UR:U UB:U UL:U as "U edges"`.
 
 ### Four matched sides
 

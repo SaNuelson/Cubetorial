@@ -17,6 +17,10 @@ examples, and what you expect to happen are useful, but not required.
 
 ## Discuss
 
+- [ ] Add an explicit piece-kind filter to selectors so guides can distinguish
+  edges, corners, and centers without overloading `~`. Unqualified partial
+  selectors should continue to include every matching kind; settle syntax such
+  as `edge U~:U` before implementation.
 - [ ] Explore non-action puzzle references such as `` `R` ``. Decide how
   authoring distinguishes faces, moves, pieces, slots, and stickers before
   making references interactive or clickable. Preserve the existing convention
