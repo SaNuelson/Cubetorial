@@ -1,90 +1,82 @@
-import { OrbitControls, Text } from '@react-three/drei';
-import { Canvas } from '@react-three/fiber';
-import type { PuzzleState } from '../../domain/model';
+import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { Html, OrbitControls } from '@react-three/drei';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Quaternion, Vector3 } from 'three';
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
+import type { PuzzleViewDefinition } from '../puzzleViewDefinition';
+import { faceColors, piecePose, positionOf } from '../poses';
+import { createPieceGeometry } from './geometry';
+import type { PuzzleSession } from '../../features/puzzleSession';
+import { emptyEffects, type ViewEffects } from '../viewEffects';
+type Props = { session: PuzzleSession; definition: PuzzleViewDefinition; effects?: ViewEffects; viewKey?: string };
 
-type PuzzleSceneProps = {
-  readonly state: PuzzleState;
-  readonly activeMoveNotation?: string;
-};
-
-const faceVectors: Record<string, readonly [number, number, number]> = {
-  U: [0, 1, 0],
-  D: [0, -1, 0],
-  F: [0, 0, 1],
-  B: [0, 0, -1],
-  R: [1, 0, 0],
-  L: [-1, 0, 0],
-};
-
-const faceColors: Record<string, string> = {
-  U: '#f8f8f2',
-  D: '#ffd84d',
-  F: '#34c759',
-  B: '#2f80ed',
-  R: '#ff453a',
-  L: '#ff9f0a',
-};
-
-export function PuzzleScene({ state, activeMoveNotation }: PuzzleSceneProps) {
-  return (
-    <Canvas camera={{ position: [4.2, 3.2, 5.2], fov: 42 }} shadows>
-      <color attach="background" args={['#111318']} />
-      <ambientLight intensity={0.7} />
-      <directionalLight position={[4, 5, 6]} intensity={2} castShadow />
-      <group rotation={[-0.2, 0.55, 0]}>
-        {state.puzzle.slots.map((slot, slotIndex) => {
-          const placedPiece = state.getPieceInSlot(slotIndex);
-          const piece = state.puzzle.pieces[placedPiece.pieceIndex];
-          const position = slotPosition(slot.surfaceFaceIds);
-          const affected = activeMoveNotation
-            ? state.puzzle.getMove(activeMoveNotation).sourceSlotIndices.includes(slotIndex)
-            : false;
-
-          return (
-            <group key={slot.id} position={position}>
-              <mesh castShadow receiveShadow scale={pieceScale(piece.kind.id)}>
-                <boxGeometry args={[0.82, 0.82, 0.82]} />
-                <meshStandardMaterial
-                  color={faceColors[piece.stickerFaceIds[0]] ?? '#8f9aa6'}
-                  emissive={affected ? '#20354a' : '#000000'}
-                  roughness={0.48}
-                />
-              </mesh>
-              <Text
-                position={[0, 0.53, 0]}
-                rotation={[-Math.PI / 2, 0, 0]}
-                fontSize={0.12}
-                color="#101318"
-                anchorX="center"
-                anchorY="middle"
-              >
-                {piece.id}
-              </Text>
-            </group>
-          );
-        })}
-      </group>
-      <gridHelper args={[5, 10, '#34404b', '#222a32']} position={[0, -1.7, 0]} />
-      <OrbitControls enablePan={false} minDistance={4} maxDistance={9} />
-    </Canvas>
-  );
+function Scene({ session, definition, effects = emptyEffects, viewKey }: Props) {
+  const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
+  const camera = useThree((state) => state.camera);
+  const orbit = useRef<OrbitControlsImpl>(null);
+  const pieces = useMemo(() => session.puzzle.pieces.map((piece) => createPieceGeometry(piece.id, definition.family === 'Skewb')), [session, definition]);
+  useEffect(() => () => pieces.forEach((piece) => {
+    piece.body.dispose(); piece.stickers.forEach((sticker) => sticker.geometry.dispose());
+  }), [pieces]);
+  useEffect(() => {
+    const direction = effects.focus ? positionOf(effects.focus.id) : new Vector3(4, 3, 5);
+    direction.normalize();
+    camera.position.copy(direction.clone().multiplyScalar(7.8));
+    const up = effects.focus?.up ? positionOf(effects.focus.up).normalize() : new Vector3(0, 1, 0);
+    if (Math.abs(up.dot(direction)) > 0.99) up.set(0, 0, -1);
+    camera.up.copy(up);
+    camera.lookAt(0, 0, 0);
+    orbit.current?.target.set(0, 0, 0);
+    orbit.current?.update();
+  }, [camera, effects.focus, viewKey]);
+  useFrame((_, delta) => session.tick(Math.min(delta, 0.05)));
+  const transition = snapshot.transition;
+  const moveView = transition && definition.moves.find((move) => move.moveNotation === transition.action.base);
+  const progress = transition?.progress ?? 0;
+  const eased = progress < 0.5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2;
+  const turn = moveView && transition ? new Quaternion().setFromAxisAngle(
+    new Vector3(...moveView.localAxis).normalize(), moveView.angleDegrees * transition.action.turns * Math.PI / 180 * eased,
+  ) : new Quaternion();
+  const affected = new Set(transition?.action.move.sourceSlotIndices ?? []);
+  return <>
+    <ambientLight intensity={1.5} />
+    <directionalLight position={[4, 7, 5]} intensity={2.5} />
+    <directionalLight position={[-4, 1, -3]} intensity={1} />
+    <group scale={definition.family === 'Skewb' ? 1.4 : 1}>
+      {snapshot.state.piecesBySlot.map((placed, index) => {
+        const pose = piecePose(snapshot.state, index);
+        const geometry = pieces[placed.pieceIndex];
+        const rotation = pose.rotation.clone();
+        const position = new Vector3();
+        if (affected.has(index)) {
+          rotation.premultiply(turn);
+          const pivot = new Vector3(...moveView!.localPivot);
+          position.copy(pivot).sub(pivot.clone().applyQuaternion(turn));
+        }
+        return <group key={pose.piece.id} quaternion={rotation} position={position}>
+          <mesh geometry={geometry.body}><meshStandardMaterial color="#202226" roughness={0.65} /></mesh>
+          {geometry.stickers.map((sticker) => {
+            const key = `${pose.piece.id}:${sticker.face}`;
+            const highlighted = effects.highlights.includes(key);
+            return <mesh key={sticker.face} geometry={sticker.geometry} userData={{ pieceId: pose.piece.id, slotId: pose.slot.id, face: sticker.face }}>
+              <meshStandardMaterial color={faceColors[sticker.face]} emissive={highlighted ? '#ffffff' : '#000000'} emissiveIntensity={highlighted ? 0.65 : 0} roughness={0.38} />
+            </mesh>;
+          })}
+          {effects.annotations.flatMap((annotation, annotationIndex) => {
+            const sticker = geometry.stickers.find((item) => annotation.stickers[0] === `${pose.piece.id}:${item.face}`);
+            return sticker ? [<Html key={annotationIndex} position={sticker.center} center zIndexRange={[20, 0]}>
+              <span className="annotation">{annotation.text}</span>
+            </Html>] : [];
+          })}
+        </group>;
+      })}
+    </group>
+    <OrbitControls ref={orbit} enablePan={false} minDistance={5} maxDistance={11} />
+  </>;
 }
 
-function slotPosition(faceIds: readonly string[]): [number, number, number] {
-  const position = faceIds.reduce<[number, number, number]>(
-    (result, faceId) => {
-      const vector = faceVectors[faceId];
-      if (!vector) return result;
-      return [result[0] + vector[0], result[1] + vector[1], result[2] + vector[2]];
-    },
-    [0, 0, 0],
-  );
-
-  return [position[0] * 0.95, position[1] * 0.95, position[2] * 0.95];
-}
-
-function pieceScale(kindId: string): [number, number, number] {
-  if (kindId === 'center') return [0.72, 0.72, 0.72];
-  if (kindId === 'edge') return [0.82, 0.82, 0.82];
-  return [0.9, 0.9, 0.9];
+export function PuzzleScene(props: Props) {
+  return <Canvas camera={{ position: [4, 3, 5], fov: 42 }} dpr={[1, 2]} gl={{ antialias: true, preserveDrawingBuffer: true }}>
+    <Scene {...props} />
+  </Canvas>;
 }

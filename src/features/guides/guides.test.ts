@@ -1,0 +1,86 @@
+import { expect, it } from 'vitest';
+import { parseGuide, exportGuide, parseSelector } from '../../domain/guides/markdown';
+import { createRubik3Puzzle } from '../../domain/model';
+import { applySequence } from '../../domain/model/sequence';
+import { compileGuide, resolveSelector } from './compileGuide';
+import { guideCatalog } from './guideCatalog';
+import { puzzleCatalog } from '../puzzleCatalog';
+import { GuideController } from './guideController';
+import { PuzzleSession } from '../puzzleSession';
+
+const fixture = `---
+guideId: beginner-3x3
+family: Rubik3
+---
+# Beginner Method
+Learn the basics.
+## White Cross
+### Insert Edge
+Put the edge in place.
+> # R U R'
+> move F
+> show UF:U
+`;
+
+it('ports the Unity parser fixture', () => {
+  const guide = parseGuide(fixture);
+  expect(guide.guideId).toBe('beginner-3x3');
+  expect(guide.family).toBe('Rubik3');
+  expect(guide.title).toBe('Beginner Method');
+  expect(guide.description).toBe('Learn the basics.');
+  const block = guide.sections[0].blocks[0];
+  expect(block.body).toBe('Put the edge in place.');
+  expect(block.setup).toMatchObject({ fromSolved: true, moves: "R U R'" });
+  expect(block.actions[0]).toMatchObject({ kind: 'move', notation: 'F' });
+  expect(block.actions[1]).toMatchObject({ kind: 'highlight', selectors: [{ target: 'slot', pattern: 'UF', faces: ['U'], extra: false }] });
+});
+
+function withoutLines(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(withoutLines);
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).filter(([key]) => key !== 'line').map(([key, item]) => [key, withoutLines(item)]));
+  return value;
+}
+for (const entry of guideCatalog) {
+  it(`${entry.puzzleId}: round trips and compiles every action`, () => {
+    expect(withoutLines(parseGuide(exportGuide(entry.guide)))).toEqual(withoutLines(entry.guide));
+    const puzzle = puzzleCatalog.find((item) => item.id === entry.puzzleId)!.create();
+    const compiled = compileGuide(entry.guide, puzzle);
+    const final = compiled[compiled.length - 1];
+    expect(final.boundaries[final.boundaries.length - 1].state.isSolved()).toBe(true);
+  });
+}
+it('resolves physical and slot sticker selections differently after a turn', () => {
+  const puzzle = createRubik3Puzzle();
+  const state = applySequence(puzzle.solvedState, 'R');
+  expect(resolveSelector(state, parseSelector('@URF:U'))).toEqual(['URF:U']);
+  expect(resolveSelector(state, parseSelector('URF:U'))).toEqual(['DFR:F']);
+  expect(resolveSelector(state, parseSelector('UR~:U'))).toHaveLength(3);
+  expect(() => resolveSelector(state, parseSelector('Q'))).toThrow();
+});
+it('reports malformed annotations, unknown moves, and misplaced paragraphs', () => {
+  expect(() => parseGuide(fixture + '> text UF missing quotes')).toThrow(/Line/);
+  expect(() => parseGuide('# Title\n## Section\nMisplaced')).toThrow(/Line 3/);
+  expect(() => compileGuide(parseGuide(fixture + '> move Q'), createRubik3Puzzle())).toThrow(/Line/);
+});
+it('preserves annotation escapes, multiple highlights, and focus up direction', () => {
+  const guide = parseGuide(fixture + '> face F U\n> show @URF:U DF~:F\n> text @URF:U "Say \\"hello\\""');
+  expect(withoutLines(parseGuide(exportGuide(guide)))).toEqual(withoutLines(guide));
+});
+it('handles replay, pause/resume, backwards navigation and cancellation', async () => {
+  const guide = parseGuide(fixture);
+  const session = new PuzzleSession(createRubik3Puzzle());
+  const controller = new GuideController(session, compileGuide(guide, session.puzzle));
+  const initial = session.getSnapshot().state;
+  controller.play(); session.tick(0.1); controller.pause();
+  const progress = session.getSnapshot().transition!.progress;
+  session.tick(2); expect(session.getSnapshot().transition!.progress).toBe(progress);
+  controller.play(); session.tick(2);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(controller.getSnapshot().action).toBe(2);
+  controller.seek(0);
+  expect(session.getSnapshot().state.piecesBySlot).toEqual(initial.piecesBySlot);
+  controller.play(); controller.seek(0);
+  session.tick(2); await Promise.resolve();
+  expect(controller.getSnapshot().action).toBe(0);
+  expect(session.getSnapshot().state.piecesBySlot).toEqual(initial.piecesBySlot);
+});

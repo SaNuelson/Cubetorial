@@ -1,0 +1,79 @@
+import type { Puzzle, PuzzleState } from '../../domain/model';
+import { applySequence, resolveMove, type ResolvedMove } from '../../domain/model/sequence';
+import { GuideError, type Guide, type GuideBlock, type StickerSelector, type StateSetup } from '../../domain/guides/types';
+import { piecePose, vector } from '../../presentation/poses';
+import type { ViewEffects } from '../../presentation/viewEffects';
+
+export type Boundary = { state: PuzzleState; effects: ViewEffects };
+export type CompiledBlock = { block: GuideBlock; section: string; boundaries: Boundary[]; moves: (ResolvedMove | undefined)[] };
+
+export function resolveSelector(state: PuzzleState, selector: StickerSelector) {
+  selector.faces.forEach((face) => vector(face));
+  const result: string[] = [];
+  for (let index = 0; index < state.puzzle.slots.length; index++) {
+    const { piece, slot, rotation } = piecePose(state, index);
+    const target = selector.target === 'piece' ? piece.id : slot.id;
+    const matches = !selector.pattern || (selector.extra
+      ? [...selector.pattern].every((face) => target.includes(face)) : target === selector.pattern);
+    if (!matches) continue;
+    for (const face of piece.stickerFaceIds) {
+      const normal = vector(face).applyQuaternion(rotation);
+      if (!selector.faces.length || selector.faces.some((selected) => selector.target === 'piece'
+        ? selected === face : normal.dot(vector(selected)) > 0.99)) result.push(`${piece.id}:${face}`);
+    }
+  }
+  if (!result.length) throw new Error(`Selector '${selector.pattern}' matches no stickers.`);
+  return result;
+}
+
+export function compileGuide(guide: Guide, puzzle: Puzzle): CompiledBlock[] {
+  if (guide.family !== puzzle.id) throw new GuideError(1, `Guide requires ${guide.family}, not ${puzzle.id}.`);
+  let state = puzzle.solvedState;
+  const blocks: CompiledBlock[] = [];
+  const setup = (value: StateSetup | undefined) => {
+    if (!value) return;
+    try { state = applySequence(value.fromSolved ? puzzle.solvedState : state, value.moves); }
+    catch (error) { throw new GuideError(value.line, (error as Error).message); }
+  };
+  for (const section of guide.sections) {
+    setup(section.setup);
+    for (const block of section.blocks) {
+      setup(block.setup);
+      let effects: ViewEffects = { highlights: [], annotations: [] };
+      let selections: StickerSelector[] = [];
+      let notes: { selector: StickerSelector; text: string }[] = [];
+      let focus: { id: string; up?: string } | undefined;
+      const boundaries: Boundary[] = [{ state, effects }];
+      const moves: (ResolvedMove | undefined)[] = [];
+      for (const action of block.actions) {
+        let move: ResolvedMove | undefined;
+        try {
+          if (action.kind === 'move') { move = resolveMove(puzzle, action.notation); state = state.apply(move.move); }
+          if (action.kind === 'focus') {
+            for (const id of [action.id, action.up].filter(Boolean)) {
+              if (!puzzle.faces.some((face) => face.id === id) && !puzzle.slots.some((slot) => slot.id === id)) throw new Error(`Unknown focus '${id}'.`);
+            }
+            focus = { id: action.id, up: action.up };
+          }
+          if (action.kind === 'highlight') selections = action.selectors;
+          if (action.kind === 'annotation') notes = [...notes, { selector: action.selector, text: action.text }];
+          let resolvedFocus = focus;
+          if (focus && !puzzle.faces.some((face) => face.id === focus!.id)) {
+            const pieceIndex = puzzle.pieces.findIndex((piece) => piece.id === focus!.id);
+            const slotIndex = state.piecesBySlot.findIndex((placed) => placed.pieceIndex === pieceIndex);
+            resolvedFocus = { ...focus, id: puzzle.slots[slotIndex].id };
+          }
+          effects = {
+            highlights: selections.flatMap((selector) => resolveSelector(state, selector)),
+            annotations: notes.map((note) => ({ stickers: resolveSelector(state, note.selector), text: note.text })),
+            focus: resolvedFocus,
+          };
+        } catch (error) { throw new GuideError(action.line, (error as Error).message); }
+        moves.push(move); boundaries.push({ state, effects });
+      }
+      blocks.push({ block, section: section.title, boundaries, moves });
+    }
+  }
+  if (!blocks.length) throw new GuideError(1, 'Guide contains no blocks.');
+  return blocks;
+}

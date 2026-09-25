@@ -7,6 +7,7 @@ import {
   type LinksFunction,
 } from 'react-router';
 import stylesheet from './styles.css?url';
+import { LanguageProvider } from '../src/features/Language';
 
 export const links: LinksFunction = () => [
   { rel: 'stylesheet', href: stylesheet },
@@ -31,5 +32,5 @@ export function Layout({ children }: { readonly children: React.ReactNode }) {
 }
 
 export default function Root() {
-  return <Outlet />;
+  return <LanguageProvider><Outlet /></LanguageProvider>;
 }

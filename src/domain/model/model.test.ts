@@ -1,6 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { createRubik3Puzzle, createSkewbPuzzle, PlacedPiece, PuzzleState, PuzzleMove, SlotMove } from './index';
 import { applySequence, invertMove, resolveMove } from './sequence';
+import unityFixtures from './unity-fixtures.json';
+
+for (const fixture of unityFixtures) {
+  it(`${fixture.id}: matches generated C# move tables and 30 intermediate states`, () => {
+    const puzzle = fixture.id === 'Rubik3' ? createRubik3Puzzle() : createSkewbPuzzle();
+    expect(puzzle.id).toBe(fixture.id);
+    expect(puzzle.slots.map((slot) => slot.id)).toEqual(fixture.slots);
+    expect(puzzle.moves.map((move) => ({ notation: move.notation, transfers: move.slotMoves.map((slot) => [slot.sourceSlotIndex, slot.destinationSlotIndex, slot.orientationDelta]) }))).toEqual(fixture.moves);
+    let state = puzzle.solvedState;
+    fixture.sequence.forEach((notation, index) => {
+      state = state.apply(puzzle.getMove(notation));
+      expect(state.piecesBySlot.map((piece) => [piece.pieceIndex, piece.orientation])).toEqual(fixture.states[index]);
+    });
+  });
+}
 
 describe.each([[createRubik3Puzzle, 26, 4], [createSkewbPuzzle, 14, 3]] as const)('model parity', (factory, count, order) => {
   const puzzle = factory();
