@@ -12,9 +12,10 @@ type GuideBlockBodyProps = {
 };
 
 export function GuideBlockBody({block, activeAction}: GuideBlockBodyProps) {
-    return splitParagraphs(block.body).map((paragraph, index) => (
-        <p key={index}>{renderInlineContent(block, paragraph.text, paragraph.start, activeAction)}</p>
-    ));
+    return splitParagraphs(block.body).map((paragraph, index) => {
+        const rendered = renderInlineContent(block, paragraph.text, paragraph.start, activeAction);
+        return rendered.visible ? <p key={index}>{rendered.content}</p> : null;
+    });
 }
 
 function renderInlineContent(
@@ -25,6 +26,7 @@ function renderInlineContent(
 ) {
     const content: ReactNode[] = [];
     let cursor = 0;
+    let visible = false;
 
     for (const match of text.matchAll(/`([^`\n]+)`/g)) {
         const codeStart = paragraphStart + match.index + 1;
@@ -33,25 +35,39 @@ function renderInlineContent(
             .map((action, index) => ({action, index}))
             .filter(({action}) => action.source.start === codeStart && action.source.end === codeEnd);
         const active = actions.find(({index}) => index === activeAction);
+        const precedingText = text.slice(cursor, match.index);
 
-        content.push(text.slice(cursor, match.index));
-        content.push(
-            <code
-                key={codeStart}
-                className={`${actions.length ? 'guide-inline-action' : ''} ${active ? 'is-active' : ''}`.trim()}
-            >
-                {actions.length ? renderAction(actions, activeAction) : match[1]}
-            </code>,
-        );
+        content.push(precedingText);
+        visible ||= !!precedingText.trim();
+        const hidden = actions.length > 0 && actions.every(({action}) => action.label === '');
+        if (!hidden) {
+            content.push(
+                <code
+                    key={codeStart}
+                    className={`${actions.length ? 'guide-inline-action' : ''} ${active ? 'is-active' : ''}`.trim()}
+                >
+                    {actions.length ? renderAction(actions, activeAction) : match[1]}
+                </code>,
+            );
+            visible = true;
+        }
         cursor = match.index + match[0].length;
     }
 
-    content.push(text.slice(cursor));
-    return content;
+    const trailingText = text.slice(cursor);
+    content.push(trailingText);
+    visible ||= !!trailingText.trim();
+    return {content, visible};
 }
 
 function renderAction(actions: IndexedAction[], activeAction?: number) {
     const first = actions[0].action;
+
+    if (first.label !== undefined) {
+        return actions.some(({index}) => index === activeAction)
+            ? <span className="guide-action-token">{first.label}</span>
+            : first.label;
+    }
 
     if (first.kind === 'move') {
         return actions.map(({action, index}, position) => {

@@ -30,7 +30,8 @@ punctuation. _Avoid_: Directive, source text
 
 **Action Alias**:
 An author-supplied Action Label used when an automatically generated label would be awkward or overly technical. It
-changes only how the action reads, never what the action does. _Avoid_: Alternate action, display command
+changes only how the action reads, never what the action does. An empty Action Alias makes the action invisible in the
+explanation without preventing its execution. _Avoid_: Alternate action, display command
 
 **State Setup**:
 An optional starting state for a section or block, established from solved or by continuing from the preceding state.

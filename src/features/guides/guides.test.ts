@@ -86,23 +86,24 @@ it('expands a visible move sequence into source-bound atomic actions', () => {
     expect(actions[0].source.text).toBe('move R U R2');
     expect(actions[0].source.tokenStart).toBeLessThan(actions[1].source.tokenStart);
 });
-it('parses a highlight alias without changing its selectors', () => {
-    const guide = parseGuide(fixture.replace(
-        '`show UF:U`',
-        '`show UF:U UR:U UB:U UL:U as "U edges"`',
-    ));
-    const action = guide.sections[0].blocks[0].actions[1];
+it('parses action aliases without changing action behavior', () => {
+    const guide = parseGuide(fixture
+        .replace('`move F`', '`move F as "insert"`')
+        .replace('`show UF:U`', '`show UF:U UR:U as "U edges"`') +
+        '\n`focus F U as ""`\n`text UF:U "Top" as "caption"`.');
+    const actions = guide.sections[0].blocks[0].actions;
 
-    expect(action).toMatchObject({
+    expect(actions[0]).toMatchObject({kind: 'move', notation: 'F', label: 'insert'});
+    expect(actions[1]).toMatchObject({
         kind: 'highlight',
         label: 'U edges',
         selectors: [
             {pattern: 'UF', faces: ['U']},
             {pattern: 'UR', faces: ['U']},
-            {pattern: 'UB', faces: ['U']},
-            {pattern: 'UL', faces: ['U']},
         ],
     });
+    expect(actions[2]).toMatchObject({kind: 'focus', id: 'F', up: 'U', label: ''});
+    expect(actions[3]).toMatchObject({kind: 'annotation', text: 'Top', label: 'caption'});
 });
 it('handles replay, pause/resume, backwards navigation and cancellation', async () => {
     const guide = parseGuide(fixture);

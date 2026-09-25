@@ -59,6 +59,7 @@ To follow the corner, `focus URF U`, keep `show @URF` on it, then use `move R U 
 | `` `show DF~:F` ``                                      | Highlight selected stickers                  |
 | `` `show UF:U UR:U UB:U UL:U as "U edges"` ``          | Highlight selectors using a readable alias  |
 | `` `text DF~:F "These faces are next"` ``               | Annotate selected stickers                   |
+| `` `focus F U as ""` ``                                | Focus without rendering an inline label      |
 
 A move sequence compiles into atomic turns so playback can highlight the current token. Other actions highlight their
 whole code span. Piece focus resolves the occupied slot. A code span without a recognized directive remains ordinary
@@ -66,8 +67,10 @@ visible code and emits an authoring warning. Hidden action directives such as `>
 
 The guide player formats executable spans for readers rather than displaying their source syntax. Moves show only their
 notation; focus reads as `face ...`; highlights use compact grouped labels such as `piece U, D, L, R, F, B`; annotations
-read as `label ...`. A highlight may end with `as "..."` to supply an Action Alias when generated text would be clumsy.
-The Markdown source remains unchanged for round trips and authoring diagnostics.
+read as `label ...`. Any action may end with `as "..."` to supply an Action Alias when generated text would be clumsy.
+An empty alias executes the action but omits it from the explanation; a standalone hidden action does not leave an empty
+paragraph. State Setup retains its quoted-line syntax. The Markdown source remains unchanged for round trips and
+authoring diagnostics.
 
 ## Sticker selectors
 

@@ -35,7 +35,7 @@ function appendBlockText(block: GuideBlock, text: string, line: number) {
         const sourceEnd = sourceStart + sourceText.length;
         const command = /^(\S+)(?:\s+(.*))?$/.exec(sourceText);
         const name = command?.[1] ?? '';
-        const payload = command?.[2] ?? '';
+        const rawPayload = command?.[2] ?? '';
 
         if (!actionNames.has(name)) {
             console.warn(`Line ${line}: unknown inline guide directive '${name || sourceText}'.`);
@@ -43,6 +43,10 @@ function appendBlockText(block: GuideBlock, text: string, line: number) {
         }
 
         try {
+            if (!rawPayload) throw new Error(`Directive '${name}' needs a value.`);
+            const alias = /^(.*?)\s+as\s+("(?:\\.|[^"\\])*")$/.exec(rawPayload);
+            const payload = (alias?.[1] ?? rawPayload).trim();
+            const label = alias ? JSON.parse(alias[2]) as string : undefined;
             if (!payload) throw new Error(`Directive '${name}' needs a value.`);
             const sharedSource = {
                 start: sourceStart,
@@ -59,6 +63,7 @@ function appendBlockText(block: GuideBlock, text: string, line: number) {
                     block.actions.push({
                         kind: 'move',
                         notation: token[0],
+                        label,
                         line,
                         source: {...sharedSource, tokenStart, tokenEnd: tokenStart + token[0].length},
                     });
@@ -67,16 +72,13 @@ function appendBlockText(block: GuideBlock, text: string, line: number) {
             if (name === 'focus') {
                 const parts = payload.split(/\s+/);
                 if (parts.length > 2) throw new Error('Focus accepts a target and optional up direction.');
-                block.actions.push({kind: 'focus', id: parts[0], up: parts[1], line, source: sharedSource});
+                block.actions.push({kind: 'focus', id: parts[0], up: parts[1], label, line, source: sharedSource});
             }
             if (name === 'show') {
-                const alias = /^(.*?)\s+as\s+("(?:\\.|[^"\\])*")$/.exec(payload);
-                const selectorText = (alias?.[1] ?? payload).trim();
-                if (!selectorText) throw new Error('Highlight requires at least one selector.');
                 block.actions.push({
                     kind: 'highlight',
-                    selectors: selectorText.split(/\s+/).map(parseSelector),
-                    label: alias ? JSON.parse(alias[2]) as string : undefined,
+                    selectors: payload.split(/\s+/).map(parseSelector),
+                    label,
                     line,
                     source: sharedSource,
                 });
@@ -88,6 +90,7 @@ function appendBlockText(block: GuideBlock, text: string, line: number) {
                     kind: 'annotation',
                     selector: parseSelector(annotation[1]),
                     text: JSON.parse(annotation[2]) as string,
+                    label,
                     line,
                     source: sharedSource,
                 });
