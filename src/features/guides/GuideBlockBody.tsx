@@ -1,5 +1,10 @@
 import type { ReactNode } from 'react';
-import type { GuideBlock } from '../../domain/guides/types';
+import type { GuideAction, GuideBlock, StickerSelector } from '../../domain/guides/types';
+
+type IndexedAction = {
+    action: GuideAction;
+    index: number;
+};
 
 type GuideBlockBodyProps = {
     block: GuideBlock;
@@ -35,7 +40,7 @@ function renderInlineContent(
                 key={codeStart}
                 className={`${actions.length ? 'guide-inline-action' : ''} ${active ? 'is-active' : ''}`.trim()}
             >
-                {renderActionText(match[1], codeStart, active?.action.source.tokenStart, active?.action.source.tokenEnd)}
+                {actions.length ? renderAction(actions, activeAction) : match[1]}
             </code>,
         );
         cursor = match.index + match[0].length;
@@ -45,18 +50,50 @@ function renderInlineContent(
     return content;
 }
 
-function renderActionText(text: string, start: number, tokenStart?: number, tokenEnd?: number) {
-    if (tokenStart === undefined || tokenEnd === undefined) return text;
-    const localStart = tokenStart - start;
-    const localEnd = tokenEnd - start;
+function renderAction(actions: IndexedAction[], activeAction?: number) {
+    const first = actions[0].action;
 
-    return (
-        <>
-            {text.slice(0, localStart)}
-            <span className="guide-action-token">{text.slice(localStart, localEnd)}</span>
-            {text.slice(localEnd)}
-        </>
-    );
+    if (first.kind === 'move') {
+        return actions.map(({action, index}, position) => {
+            if (action.kind !== 'move') return null;
+            return (
+                <span key={index}>
+                    {position > 0 && ' '}
+                    <span className={index === activeAction ? 'guide-action-token' : undefined}>
+                        {action.notation}
+                    </span>
+                </span>
+            );
+        });
+    }
+
+    const label = formatAction(first);
+    return actions.some(({index}) => index === activeAction)
+        ? <span className="guide-action-token">{label}</span>
+        : label;
+}
+
+function formatAction(action: GuideAction) {
+    switch (action.kind) {
+        case 'move':
+            return action.notation;
+        case 'focus':
+            return action.id.startsWith('@')
+                ? `follow piece ${action.id.slice(1)}`
+                : `face ${action.id}`;
+        case 'highlight':
+            return `highlight ${action.selectors.map(formatSelectorLabel).join(', ')}`;
+        case 'annotation':
+            return `label ${action.text}`;
+    }
+}
+
+function formatSelectorLabel(selector: StickerSelector) {
+    const target = selector.target;
+    const identity = selector.pattern
+        ? `${target} ${selector.pattern}${selector.extra ? '...' : ''}`
+        : `all ${target}s`;
+    return selector.faces.length ? `${selector.faces.join('/')} on ${identity}` : identity;
 }
 
 function splitParagraphs(body: string) {

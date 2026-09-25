@@ -63,6 +63,10 @@ A move sequence compiles into atomic turns so playback can highlight the current
 whole code span. Piece focus resolves the occupied slot. A code span without a recognized directive remains ordinary
 visible code and emits an authoring warning. Hidden action directives such as `> move R` are invalid.
 
+The guide player formats executable spans for readers rather than displaying their source syntax. Moves show only their
+notation; focus reads as `face ...`; highlights identify pieces or slots without selector punctuation; annotations read
+as `label ...`. The Markdown source remains unchanged for round trips and authoring diagnostics.
+
 ## Sticker selectors
 
 Selectors use `slot:faces` by default; `@` changes the target to physical piece identity. `~` permits extra face letters

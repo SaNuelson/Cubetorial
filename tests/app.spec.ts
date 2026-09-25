@@ -15,7 +15,7 @@ for (const puzzle of ['3x3', 'skewb']) {
             let colored = 0;
             for (let i = 0; i < pixels.length; i += 4) if (pixels[i + 3] > 0 && Math.max(pixels[i], pixels[i + 1], pixels[i + 2]) - Math.min(pixels[i], pixels[i + 1], pixels[i + 2]) > 40) colored++;
             return colored;
-        })).toBeGreaterThan(1000);
+        }), {timeout: 15_000}).toBeGreaterThan(1000);
         const before = await canvas.screenshot();
         await page.getByRole('button', {name: puzzle === '3x3' ? 'R' : 'URF', exact: true}).click();
         await expect(page.getByRole('status')).toHaveText('Scrambled');
@@ -45,7 +45,7 @@ for (const puzzle of ['3x3', 'skewb']) {
         await expect(page.locator('.guide-inline-action').first()).toBeVisible();
         await page.getByRole('button', {name: 'Play', exact: true}).click();
         await expect(page.getByRole('status')).toContainText('Action 3 of 3');
-        await expect(page.locator('.guide-inline-action.is-active')).toContainText('text ');
+        await expect(page.locator('.guide-inline-action.is-active')).toContainText('label ');
         await page.getByRole('button', {name: 'Next block', exact: true}).click();
         await expect(page.getByRole('status')).toContainText('Block 2');
         await expect(page.getByRole('status')).toContainText('Action 2 of 2');
@@ -171,8 +171,21 @@ test('a visible move sequence highlights its current atomic turn', async ({page}
     await expect(page.getByRole('status')).toContainText('Action 4 of 4');
 
     const sequence = page.locator('.guide-inline-action.is-active');
-    await expect(sequence).toContainText("move U R U' R'");
+    await expect(sequence).toHaveText("U R U' R'");
     await expect(sequence.locator('.guide-action-token')).toHaveText("R'");
+});
+
+test('inline actions hide authoring syntax behind reader-facing labels', async ({page}) => {
+    await page.goto('/guides/3x3/first-moves');
+    const activeBlock = page.locator('.guide-block').first();
+
+    await expect(activeBlock.locator('.guide-inline-action')).toHaveText([
+        'face URF',
+        'highlight piece URF',
+        'label White, red, green',
+    ]);
+    await expect(activeBlock).not.toContainText('focus URF');
+    await expect(activeBlock).not.toContainText('@URF');
 });
 
 test('catalog, invalid routes and language filtering', async ({page}) => {

@@ -19,7 +19,8 @@ examples, and what you expect to happen are useful, but not required.
 
 - [ ] Explore non-action puzzle references such as `` `R` ``. Decide how
   authoring distinguishes faces, moves, pieces, slots, and stickers before
-  making references interactive or clickable.
+  making references interactive or clickable. Preserve the existing convention
+  that `@` identifies a physical piece rather than a slot.
 
 ## Ready
 
