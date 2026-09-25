@@ -100,5 +100,9 @@ The visible representation of a puzzle, including its movement and explanatory h
 A temporary visual explanation, such as a highlight, arrow, marker, ghost target, or text callout. _Avoid_: Decoration,
 gizmo
 
+**Isolation**:
+A persistent visual context that keeps selected puzzle stickers colored while making everything else colorless. It is
+replaced by a later Isolation or explicitly cleared, and remains independent from temporary highlights.
+
 **Sandbox**:
 A secondary surface for exploring a puzzle freely outside a guide. _Avoid_: Main mode

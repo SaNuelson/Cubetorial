@@ -27,15 +27,17 @@ export class GuideController {
         readonly blocks: CompiledBlock[],
         private readonly delay: Delay = wait,
     ) {
+        const initialAction = leadingHiddenPresentationActions(blocks[0]);
+        const initialBoundary = blocks[0].boundaries[initialAction];
         this.snapshot = {
             block: 0,
-            action: 0,
+            action: initialAction,
             playing: false,
             busy: false,
-            effects: blocks[0].boundaries[0].effects,
+            effects: initialBoundary.effects,
             revision: 0,
         };
-        session.replace(blocks[0].boundaries[0].state);
+        session.replace(initialBoundary.state);
     }
 
     subscribe = (listener: () => void) => {
@@ -70,7 +72,7 @@ export class GuideController {
     navigate(block: number, autoPlay = true): Promise<void> {
         const target = Math.max(0, Math.min(this.blocks.length - 1, block));
         if (target >= this.snapshot.block) {
-            this.seek(target);
+            this.seek(target, autoPlay ? 0 : leadingHiddenPresentationActions(this.blocks[target]));
             if (autoPlay) this.play();
             return Promise.resolve();
         }
@@ -234,6 +236,15 @@ export class GuideController {
             effects: boundary.effects,
         });
     }
+}
+
+function leadingHiddenPresentationActions(block: CompiledBlock) {
+    let count = 0;
+    for (const action of block.block.actions) {
+        if (action.label !== '' || action.kind === 'move') break;
+        count++;
+    }
+    return count;
 }
 
 function wait(seconds: number) {

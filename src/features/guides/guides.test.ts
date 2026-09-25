@@ -118,7 +118,7 @@ it('parses action aliases without changing action behavior', () => {
     const guide = parseGuide(fixture
         .replace('`move F`', '`move F as "insert"`')
         .replace('`show UF:U`', '`show UF:U UR:U as "U edges"`') +
-        '\n`focus F U as ""`\n`text UF:U "Top" as "caption"`.');
+        '\n`focus F U as ""`\n`isolate @UF as ""`\n`text UF:U "Top" as "caption"`.');
     const actions = guide.sections[0].blocks[0].actions;
 
     expect(actions[0]).toMatchObject({kind: 'move', notation: 'F', label: 'insert'});
@@ -131,7 +131,30 @@ it('parses action aliases without changing action behavior', () => {
         ],
     });
     expect(actions[2]).toMatchObject({kind: 'focus', id: 'F', up: 'U', label: ''});
-    expect(actions[3]).toMatchObject({kind: 'annotation', text: 'Top', label: 'caption'});
+    expect(actions[3]).toMatchObject({kind: 'isolation', selectors: [{target: 'piece', pattern: 'UF'}], label: ''});
+    expect(actions[4]).toMatchObject({kind: 'annotation', text: 'Top', label: 'caption'});
+});
+it('carries isolation across moves and blocks until it is cleared', () => {
+    const guide = parseGuide(`---
+family: Rubik3
+---
+# Isolation
+Keep context stable.
+## Section
+### Select
+\`isolate @UF as ""\`
+Turn \`move F\`.
+### Continue
+The same piece remains relevant.
+### Clear
+\`isolate none as ""\`
+`);
+    const blocks = compileGuide(guide, createRubik3Puzzle());
+
+    expect(blocks[0].boundaries[1].effects.isolation).toEqual(['UF:U', 'UF:F']);
+    expect(blocks[0].boundaries[2].effects.isolation).toEqual(['UF:U', 'UF:F']);
+    expect(blocks[1].boundaries[0].effects.isolation).toEqual(['UF:U', 'UF:F']);
+    expect(blocks[2].boundaries[1].effects.isolation).toBeUndefined();
 });
 it('handles replay, pause/resume, backwards navigation and cancellation', async () => {
     const guide = parseGuide(fixture);
@@ -232,5 +255,30 @@ Use \`move U\`.
     void controller.navigate(1, false);
 
     expect(controller.getSnapshot()).toMatchObject({block: 1, action: 0, playing: false, busy: false});
+    expect(session.getSnapshot().transition).toBeUndefined();
+});
+
+it('applies leading hidden presentation actions when auto-play is off', () => {
+    const guide = parseGuide(`---
+family: Rubik3
+---
+# Hidden setup
+Prepare presentation state.
+## Section
+### First
+Read this block.
+### Second
+\`focus F U as ""\`
+\`isolate @UF as ""\`
+Then use \`move F\`.
+`);
+    const session = new PuzzleSession(createRubik3Puzzle());
+    const controller = new GuideController(session, compileGuide(guide, session.puzzle));
+
+    void controller.navigate(1, false);
+
+    expect(controller.getSnapshot()).toMatchObject({block: 1, action: 2, playing: false, busy: false});
+    expect(controller.getSnapshot().effects.focus).toEqual({id: 'F', up: 'U'});
+    expect(controller.getSnapshot().effects.isolation).toEqual(['UF:U', 'UF:F']);
     expect(session.getSnapshot().transition).toBeUndefined();
 });

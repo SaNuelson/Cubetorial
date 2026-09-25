@@ -12,3 +12,10 @@ it('keeps selected stickers vivid and greys non-selected stickers', () => {
     expect(Math.max(muted.r, muted.g, muted.b) - Math.min(muted.r, muted.g, muted.b))
         .toBeLessThan(Math.max(vivid.r, vivid.g, vivid.b) - Math.min(vivid.r, vivid.g, vivid.b));
 });
+
+it('removes color from stickers excluded by isolation', () => {
+    const excluded = stickerColor('R', false, true);
+
+    expect(excluded.r).toBeCloseTo(excluded.g);
+    expect(excluded.g).toBeCloseTo(excluded.b);
+});

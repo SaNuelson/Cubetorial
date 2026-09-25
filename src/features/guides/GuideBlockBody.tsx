@@ -99,6 +99,10 @@ function formatAction(action: GuideAction) {
                 : `face ${action.id}`;
         case 'highlight':
             return action.label ?? formatSelectorList(action.selectors);
+        case 'isolation':
+            return action.label ?? (action.selectors.length
+                ? `isolate ${formatSelectorList(action.selectors)}`
+                : 'show all pieces');
         case 'annotation':
             return `label ${action.text}`;
     }

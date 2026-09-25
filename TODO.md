@@ -32,6 +32,8 @@ examples, and what you expect to happen are useful, but not required.
 
 ## Review
 
+- [ ] Persistent guide isolation: keep relevant pieces colored across blocks,
+  make unrelated stickers colorless, and compose isolation with highlights.
 - [ ] Full 3x3 beginner guide: review the adapted seven-step layer method,
   especially algorithm holding angles and pacing on a physical cube.
 - [ ] Guide highlights: mute non-selected stickers toward grey so selected

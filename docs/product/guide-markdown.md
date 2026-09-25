@@ -58,6 +58,8 @@ To follow the corner, `focus URF U`, keep `show @URF` on it, then use `move R U 
 | `` `focus F U` ``                                       | Focus a piece or face, with optional up axis |
 | `` `show DF~:F` ``                                      | Highlight selected stickers                  |
 | `` `show UF:U UR:U UB:U UL:U as "U edges"` ``          | Highlight selectors using a readable alias  |
+| `` `isolate @UF @UR @UB @UL as ""` ``                 | Keep selected pieces colored across blocks  |
+| `` `isolate none as ""` ``                            | Clear persistent isolation                   |
 | `` `text DF~:F "These faces are next"` ``               | Annotate selected stickers                   |
 | `` `focus F U as ""` ``                                | Focus without rendering an inline label      |
 
@@ -71,6 +73,10 @@ read as `label ...`. Any action may end with `as "..."` to supply an Action Alia
 An empty alias executes the action but omits it from the explanation; a standalone hidden action does not leave an empty
 paragraph. State Setup retains its quoted-line syntax. The Markdown source remains unchanged for round trips and
 authoring diagnostics.
+
+Isolation persists across blocks until another `isolate` action replaces it or `isolate none` clears it. Physical-piece
+selectors follow their pieces through moves; slot selectors continue to describe positions. Isolation removes color
+from unrelated stickers, while `show` remains a temporary outline and lighter dimming for the current explanation.
 
 ## Sticker selectors
 

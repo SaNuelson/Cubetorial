@@ -35,6 +35,7 @@ This guide keeps white on `show U as "top"` and yellow on `show D as "bottom"` s
 ### Find the white edges
 
 `focus D F as ""`
+`isolate @UF @UR @UB @UL @D as ""`
 
 The four white edge pieces are `show @UF @UR @UB @UL as "white edges"`. First gather their white stickers around the
 yellow center. Their side colors do not need to match yet.
@@ -66,6 +67,7 @@ If a white edge reaches the daisy with white facing sideways, hold it on the rig
 > # F2 D
 
 `focus F U as ""`
+`isolate @UF @UR @UB @UL @U @F @R @B @L as ""`
 
 The green side of this petal is under the wrong center. Follow `show @UF:F F:F as "green pair"` and turn
 `move D'`.
@@ -89,6 +91,8 @@ Repeat the match-and-half-turn process for every petal. The cross is complete on
 ### Find a corner's home
 
 > #
+
+`isolate @UF @UR @UB @UL @URF @U @F @R as ""`
 
 The white-red-green corner belongs between those three centers. Its home is `show URF as "white-red-green slot"`.
 Find `show @URF as "white-red-green corner"` and move it into the bottom layer below that slot.
@@ -133,6 +137,7 @@ Repeat the same search, alignment, and insertion for all four corners. The first
 > #
 
 `focus D F as ""`
+`isolate @U~ @FR @FL @BR @BL @F @R @B @L as ""`
 
 Look in the bottom layer for an edge without yellow. Turn the bottom until its front sticker matches the front center,
 forming a vertical line. Its other color tells you whether the edge belongs to the left or right.
@@ -169,6 +174,7 @@ The white face and both rows above each side center should now be solved. Ignore
 > # B R D R' D' B'
 
 `focus D F as ""`
+`isolate @DF @DR @DB @DL @D as ""`
 
 Ignore the yellow corners for now. Look only at `show DF:D DR:D DB:D DL:D as "yellow edge stickers"`; they form a dot,
 an angle, a line, or a cross.
@@ -184,6 +190,8 @@ Hold an angle at the back-right, or hold a line from left to right. Use
 
 > # R D2 R' D' R D' R'
 
+`isolate @D~ as ""`
+
 The yellow cross is complete, but some corners point sideways. Count the yellow corner stickers on the bottom and use
 the side stickers to choose the holding angle.
 
@@ -197,6 +205,8 @@ repeat from the matching angle until `show D~:D as "yellow face"` is solid.
 ### Find correctly placed corners
 
 > # D R2 F2 R B R' F2 R B' R
+
+`isolate @DFR @DRB @DBL @DLF @D @F @R @B @L as ""`
 
 A corner is positioned correctly when its three colors belong between the surrounding centers, even if its stickers
 were twisted. Turn the bottom until two corners are in their correct locations.
@@ -218,6 +228,7 @@ the back again.
 > # B2 D' R' L B2 R L' D' B2
 
 `focus D F as ""`
+`isolate @D~ @F @R @B @L as ""`
 
 The yellow face and corners are finished. If one side is already solid, hold it at the back. The three remaining edges
 must cycle around the bottom layer.
@@ -240,6 +251,8 @@ then put the new solved side at the back and finish.
 > #
 
 ### Check every face
+
+`isolate none as ""`
 
 The cube is solved when each face matches its center. Take one final look at
 `show U~:U D~:D F~:F B~:B R~:R L~:L as "six solid faces"`.

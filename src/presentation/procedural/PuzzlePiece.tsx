@@ -32,6 +32,7 @@ export function PuzzlePiece({pose, geometry, effects, animation}: PuzzlePiecePro
             {geometry.stickers.map((sticker) => {
                 const stickerId = `${pose.piece.id}:${sticker.face}`;
                 const highlighted = effects.highlights.includes(stickerId);
+                const excluded = !!effects.isolation && !effects.isolation.includes(stickerId);
 
                 return (
                     <mesh
@@ -44,7 +45,11 @@ export function PuzzlePiece({pose, geometry, effects, animation}: PuzzlePiecePro
                         }}
                     >
                         <meshStandardMaterial
-                            color={stickerColor(sticker.face, hasHighlight && !highlighted)}
+                            color={stickerColor(
+                                sticker.face,
+                                hasHighlight && !highlighted,
+                                excluded && !highlighted,
+                            )}
                             roughness={0.38}
                         />
                         {highlighted && (
@@ -93,8 +98,10 @@ export function PuzzlePiece({pose, geometry, effects, animation}: PuzzlePiecePro
 }
 
 const mutedStickerColor = new Color('#222222');
+const isolatedStickerColor = new Color('#666666');
 
-export function stickerColor(face: string, muted: boolean) {
+export function stickerColor(face: string, muted: boolean, excluded = false) {
     const color = new Color(faceColors[face]);
+    if (excluded) return isolatedStickerColor;
     return muted ? color.lerp(mutedStickerColor, 0.75) : color;
 }

@@ -40,6 +40,7 @@ export function resolveSelector(state: PuzzleState, selector: StickerSelector) {
 export function compileGuide(guide: Guide, puzzle: Puzzle): CompiledBlock[] {
     if (guide.family !== puzzle.id) throw new GuideError(1, `Guide requires ${guide.family}, not ${puzzle.id}.`);
     let state = puzzle.solvedState;
+    let isolationSelections: StickerSelector[] | undefined;
     const blocks: CompiledBlock[] = [];
     const setup = (value: StateSetup | undefined) => {
         if (!value) return;
@@ -53,7 +54,11 @@ export function compileGuide(guide: Guide, puzzle: Puzzle): CompiledBlock[] {
         setup(section.setup);
         for (const block of section.blocks) {
             setup(block.setup);
-            let effects: ViewEffects = {highlights: [], annotations: []};
+            let effects: ViewEffects = {
+                highlights: [],
+                isolation: resolveIsolation(state, isolationSelections),
+                annotations: [],
+            };
             let selections: StickerSelector[] = [];
             let notes: { selector: StickerSelector; text: string }[] = [];
             let focus: { id: string; up?: string } | undefined;
@@ -73,6 +78,9 @@ export function compileGuide(guide: Guide, puzzle: Puzzle): CompiledBlock[] {
                         focus = {id: action.id, up: action.up};
                     }
                     if (action.kind === 'highlight') selections = action.selectors;
+                    if (action.kind === 'isolation') {
+                        isolationSelections = action.selectors.length ? action.selectors : undefined;
+                    }
                     if (action.kind === 'annotation') notes = [...notes, {
                         selector: action.selector,
                         text: action.text,
@@ -85,6 +93,7 @@ export function compileGuide(guide: Guide, puzzle: Puzzle): CompiledBlock[] {
                     }
                     effects = {
                         highlights: selections.flatMap((selector) => resolveSelector(state, selector)),
+                        isolation: resolveIsolation(state, isolationSelections),
                         annotations: notes.map((note) => ({
                             stickers: resolveSelector(state, note.selector),
                             text: note.text,
@@ -102,4 +111,8 @@ export function compileGuide(guide: Guide, puzzle: Puzzle): CompiledBlock[] {
     }
     if (!blocks.length) throw new GuideError(1, 'Guide contains no blocks.');
     return blocks;
+}
+
+function resolveIsolation(state: PuzzleState, selectors: StickerSelector[] | undefined) {
+    return selectors?.flatMap((selector) => resolveSelector(state, selector));
 }

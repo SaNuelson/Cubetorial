@@ -21,7 +21,7 @@ export function formatSelector(selector: StickerSelector) {
     return `${selector.target === 'piece' ? '@' : ''}${selector.pattern}${selector.extra ? '~' : ''}${selector.faces.length || !selector.pattern ? ':' : ''}${selector.faces.join('')}`;
 }
 
-const actionNames = new Set(['move', 'focus', 'show', 'text']);
+const actionNames = new Set(['move', 'focus', 'show', 'isolate', 'text']);
 const legacyActionNames = new Set([...actionNames, 'face']);
 
 function appendBlockText(block: GuideBlock, text: string, line: number) {
@@ -78,6 +78,15 @@ function appendBlockText(block: GuideBlock, text: string, line: number) {
                 block.actions.push({
                     kind: 'highlight',
                     selectors: payload.split(/\s+/).map(parseSelector),
+                    label,
+                    line,
+                    source: sharedSource,
+                });
+            }
+            if (name === 'isolate') {
+                block.actions.push({
+                    kind: 'isolation',
+                    selectors: payload === 'none' ? [] : payload.split(/\s+/).map(parseSelector),
                     label,
                     line,
                     source: sharedSource,
