@@ -51,6 +51,34 @@ for (const entry of guideCatalog) {
         expect(final.boundaries[final.boundaries.length - 1].state.isSolved()).toBe(true);
     });
 }
+it('includes every phase and reference algorithm in the 3x3 beginner guide', () => {
+    const guide = guideCatalog.find((entry) => entry.slug === 'beginner')!.guide;
+    const block = (title: string) => guide.sections.flatMap((section) => section.blocks)
+        .find((entry) => entry.title === title)!;
+    const moves = (title: string) => block(title).actions
+        .filter((action) => action.kind === 'move')
+        .map((action) => action.kind === 'move' && action.notation)
+        .join(' ');
+
+    expect(guide.sections.map((section) => section.title)).toEqual([
+        'Before you turn',
+        'Make the daisy',
+        'Build the white cross',
+        'Solve the white corners',
+        'Solve the middle layer',
+        'Make the yellow cross',
+        'Make the yellow face',
+        'Position the yellow corners',
+        'Position the yellow edges',
+        'Solved',
+    ]);
+    expect(moves('Move an edge left')).toBe("D' L' D L D B D' B'");
+    expect(moves('Move an edge right')).toBe("D R D' R' D' B' D B");
+    expect(moves('Turn the pattern into a cross')).toBe("B D R D' R' B'");
+    expect(moves('Orient the corners')).toBe("R D R' D R D2 R'");
+    expect(moves('Cycle the remaining corners')).toBe("R' B R' F2 R B' R' F2 R2 D'");
+    expect(moves('Cycle edges to the left')).toBe("B2 D L R' B2 L' R D B2");
+});
 it('resolves physical and slot sticker selections differently after a turn', () => {
     const puzzle = createRubik3Puzzle();
     const state = applySequence(puzzle.solvedState, 'R');

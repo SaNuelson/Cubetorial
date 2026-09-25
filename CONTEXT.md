@@ -45,6 +45,20 @@ It is a solving phase, not merely a white plus on one face.
 A temporary arrangement with the four white edge stickers surrounding the yellow center. It is an intermediate technique
 for building the White Cross, not a solved state.
 
+**Layer**:
+The pieces and stickers associated with one outer slice of a puzzle. A layer is solved only when its face color and the
+adjacent rows both match their centers.
+
+**Algorithm**:
+An ordered Move sequence used to transform a recognized case while preserving puzzle structure already solved in an
+earlier phase. _Avoid_: Formula, magic sequence
+
+**Orientation**:
+Which directions a Piece's stickers face, independent of whether that Piece occupies its correct Slot.
+
+**Position**:
+The Slot occupied by a Piece, independent of whether that Piece has the correct Orientation.
+
 **Puzzle**:
 A twisty puzzle with faces, pieces, slots, stickers, legal moves, and solved-state rules. _Avoid_: Cube (except for
 cube-specific discussion)

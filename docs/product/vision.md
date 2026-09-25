@@ -39,5 +39,5 @@ abstractions solely for hypothetical puzzles. Rubik3 and Skewb have model factor
 are future scope.
 
 Pattern queries, completion checks, arbitrary-scramble adaptation, solver integration, and image import are future
-capabilities. The port demonstrates playback with one short guide per puzzle and a substantial 3x3 White Cross lesson;
-full learning paths still need authoring.
+capabilities. The port demonstrates playback with one short guide per puzzle, a substantial 3x3 White Cross lesson, and
+a complete draft of the 3x3 beginner layer method. Additional learning paths and translations still need authoring.

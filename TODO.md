@@ -32,6 +32,8 @@ examples, and what you expect to happen are useful, but not required.
 
 ## Review
 
+- [ ] Full 3x3 beginner guide: review the adapted seven-step layer method,
+  especially algorithm holding angles and pacing on a physical cube.
 - [ ] Guide highlights: mute non-selected stickers toward grey so selected
   stickers remain readable when the cyan outline blends into the puzzle.
 - [ ] 3x3 White Cross guide: teach edge recognition, the daisy technique,

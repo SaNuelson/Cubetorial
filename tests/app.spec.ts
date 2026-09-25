@@ -191,6 +191,18 @@ test('inline actions hide authoring syntax behind reader-facing labels', async (
     await expect(activeBlock).not.toContainText('@URF');
 });
 
+test('the beginner guide exposes every phase and keeps algorithms visible', async ({page}) => {
+    await page.goto('/guides/3x3/beginner');
+    await expect(page.getByRole('status')).toContainText('Block 1 of 33');
+    await page.getByLabel('Section').selectOption('Position the yellow corners');
+
+    const activeBlock = page.locator('.guide-block[aria-current="step"]');
+    await expect(activeBlock).toContainText('Find correctly placed corners');
+    await page.getByRole('button', {name: 'Cycle the remaining corners'}).click();
+    await expect(page.locator('.guide-block[aria-current="step"] .guide-inline-action'))
+        .toHaveText("R' B R' F2 R B' R' F2 R2 D'");
+});
+
 test('guide options persist auto-play and playback speed', async ({page}, info) => {
     await page.goto('/guides/3x3/first-moves');
     await page.getByLabel('Guide options').click();
