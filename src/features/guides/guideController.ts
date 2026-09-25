@@ -1,3 +1,5 @@
+import type { PuzzleState } from '../../domain/model';
+import { invertMove, type ResolvedMove } from '../../domain/model/sequence';
 import type { ViewEffects } from '../../presentation/viewEffects';
 import { PuzzleSession } from '../puzzleSession';
 import type { CompiledBlock } from './compileGuide';
@@ -56,6 +58,17 @@ export class GuideController {
             effects: boundary.effects,
             revision: this.snapshot.revision + 1,
         });
+    }
+
+    navigate(block: number): Promise<void> {
+        const target = Math.max(0, Math.min(this.blocks.length - 1, block));
+        if (target >= this.snapshot.block) {
+            this.seek(target);
+            this.play();
+            return Promise.resolve();
+        }
+
+        return this.navigateBackward(target);
     }
 
     pause() {
@@ -128,6 +141,59 @@ export class GuideController {
         }
     }
 
+    private async navigateBackward(targetBlock: number) {
+        this.generation++;
+        const generation = this.generation;
+        let blockIndex = this.snapshot.block;
+        let actionIndex = this.snapshot.action;
+        const destination = this.blocks[targetBlock];
+        const destinationAction = destination.moves.length;
+        const destinationBoundary = destination.boundaries[destinationAction];
+
+        // Cancel an action in flight at its last committed boundary.
+        const currentBoundary = this.blocks[blockIndex].boundaries[actionIndex];
+        this.pending = undefined;
+        this.session.replace(currentBoundary.state);
+        this.publish({
+            block: targetBlock,
+            action: destinationAction,
+            playing: false,
+            busy: true,
+            effects: destinationBoundary.effects,
+            revision: this.snapshot.revision + 1,
+        });
+
+        while (blockIndex > targetBlock && generation === this.generation) {
+            const block = this.blocks[blockIndex];
+            while (actionIndex > 0 && generation === this.generation) {
+                const previousAction = actionIndex - 1;
+                const move = block.moves[previousAction];
+                if (move) {
+                    await this.session.play(reverseMove(move), false);
+                }
+                if (generation !== this.generation) return;
+
+                actionIndex = previousAction;
+            }
+
+            const previousBlock = this.blocks[blockIndex - 1];
+            const previousAction = previousBlock.moves.length;
+            const previousBoundary = previousBlock.boundaries[previousAction];
+
+            // Guide setup directives can create a discontinuity with no move to animate.
+            if (!sameState(this.session.getSnapshot().state, previousBoundary.state)) {
+                this.session.replace(previousBoundary.state);
+            }
+
+            blockIndex--;
+            actionIndex = previousAction;
+        }
+
+        if (generation === this.generation) {
+            this.publish({busy: false});
+        }
+    }
+
     private hasNextAction() {
         const block = this.blocks[this.snapshot.block];
         return this.snapshot.action < block.moves.length;
@@ -156,4 +222,19 @@ export class GuideController {
             effects: boundary.effects,
         });
     }
+}
+
+function reverseMove(move: ResolvedMove): ResolvedMove {
+    return {
+        base: move.base,
+        turns: -move.turns,
+        move: invertMove(move.move),
+    };
+}
+
+function sameState(left: PuzzleState, right: PuzzleState) {
+    return left.piecesBySlot.every((piece, index) => {
+        const other = right.piecesBySlot[index];
+        return piece.pieceIndex === other.pieceIndex && piece.orientation === other.orientation;
+    });
 }

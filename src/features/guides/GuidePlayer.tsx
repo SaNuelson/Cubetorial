@@ -60,6 +60,7 @@ function Player({entry, guide, session, controller}: PlayerProps) {
     const reader = useRef<HTMLDivElement>(null);
     const blockElements = useRef<(HTMLElement | null)[]>([]);
     const suppressScroll = useRef(false);
+    const navigationTarget = useRef<number>();
     const scrollTimer = useRef<ReturnType<typeof setTimeout>>();
 
     const activeBlock = controller.blocks[snapshot.block];
@@ -107,8 +108,10 @@ function Player({entry, guide, session, controller}: PlayerProps) {
 
         // Explicit navigation also scrolls the reader; ignore its resulting scroll event.
         suppressScroll.current = true;
-        controller.seek(nextIndex);
-        controller.play();
+        navigationTarget.current = nextIndex;
+        void controller.navigate(nextIndex).finally(() => {
+            if (navigationTarget.current === nextIndex) navigationTarget.current = undefined;
+        });
 
         const element = blockElements.current[nextIndex];
         if (element && reader.current) {
@@ -134,9 +137,14 @@ function Player({entry, guide, session, controller}: PlayerProps) {
         const readingPosition = reader.current.getBoundingClientRect().top + reader.current.clientHeight / 2;
         const closestBlockIndex = findClosestBlock(blockElements.current, readingPosition);
 
-        if (closestBlockIndex !== controller.getSnapshot().block) {
-            controller.seek(closestBlockIndex);
-            controller.play();
+        if (
+            closestBlockIndex !== controller.getSnapshot().block &&
+            closestBlockIndex !== navigationTarget.current
+        ) {
+            navigationTarget.current = closestBlockIndex;
+            void controller.navigate(closestBlockIndex).finally(() => {
+                if (navigationTarget.current === closestBlockIndex) navigationTarget.current = undefined;
+            });
         }
     }
 

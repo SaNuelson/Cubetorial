@@ -94,3 +94,38 @@ it('handles replay, pause/resume, backwards navigation and cancellation', async 
     expect(controller.getSnapshot().action).toBe(0);
     expect(session.getSnapshot().state.piecesBySlot).toEqual(initial.piecesBySlot);
 });
+
+it('animates inverse moves when navigating to an earlier block', async () => {
+    const guide = parseGuide(`---
+guideId: reverse-navigation
+family: Rubik3
+---
+# Reverse navigation
+Move between blocks.
+## Sequence
+### First move
+Turn right.
+> move R
+### Second move
+Turn up.
+> move U
+`);
+    const session = new PuzzleSession(createRubik3Puzzle());
+    const blocks = compileGuide(guide, session.puzzle);
+    const controller = new GuideController(session, blocks);
+
+    controller.seek(1);
+    controller.play();
+    session.tick(2);
+    await Promise.resolve();
+    expect(controller.getSnapshot()).toMatchObject({block: 1, action: 1});
+
+    const navigation = controller.navigate(0);
+    expect(controller.getSnapshot()).toMatchObject({block: 0, action: 1, busy: true});
+    expect(session.getSnapshot().transition?.action).toMatchObject({base: 'U', turns: -1});
+    session.tick(2);
+    await navigation;
+
+    expect(controller.getSnapshot()).toMatchObject({block: 0, action: 1, busy: false});
+    expect(session.getSnapshot().state.piecesBySlot).toEqual(blocks[0].boundaries[1].state.piecesBySlot);
+});

@@ -100,6 +100,17 @@ for (const puzzle of ['3x3', 'skewb']) {
         await page.goto(`/guides/${puzzle}/first-moves`);
         const canvas = page.locator('canvas');
         await expect(canvas).toBeVisible();
+        await expect.poll(() => canvas.evaluate((element) => {
+            const gl = element.getContext('webgl2');
+            if (!gl) return 0;
+            const pixels = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4);
+            gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+            let opaque = 0;
+            for (let index = 3; index < pixels.length; index += 4) {
+                if (pixels[index]) opaque++;
+            }
+            return opaque;
+        })).toBeGreaterThan(1000);
 
         // Sample rendered frames while the first, focus-only action runs.
         const frames = canvas.evaluate((element) => new Promise<number[]>((resolve) => {
