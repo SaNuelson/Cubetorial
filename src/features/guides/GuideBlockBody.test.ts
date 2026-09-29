@@ -2,6 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import { parseGuide } from '../../domain/guides/markdown';
+import { guideBlocks } from '../../domain/guides/types';
 import { GuideBlockBody } from './GuideBlockBody';
 
 it('omits hidden actions and their empty paragraphs from guide text', () => {
@@ -13,7 +14,7 @@ Test hidden presentation actions.
 
 Keep reading while \`show F as "front"\` remains visible.
 `);
-    const block = guide.sections[0].blocks[0];
+    const block = guideBlocks(guide.sections[0].nodes)[0];
     const markup = renderToStaticMarkup(createElement(GuideBlockBody, {block}));
 
     expect(markup).toBe('<p>Keep reading while <code class="guide-inline-action">front</code> remains visible.</p>');

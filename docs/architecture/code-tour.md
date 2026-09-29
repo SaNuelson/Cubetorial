@@ -7,7 +7,8 @@ components with browser APIs.
 ## Follow one guide action
 
 1. `src/content/` contains the authored Markdown.
-2. `domain/guides/markdown.ts` parses it into the plain data types in `domain/guides/types.ts`.
+2. `domain/guides/markdown.ts` parses its heading hierarchy into recursive sections and leaf blocks defined in
+   `domain/guides/types.ts`.
 3. `features/guides/compileGuide.ts` resolves symbolic selectors and calculates the puzzle state and view state after
    every action.
 4. `GuideController` moves through those precomputed boundaries and asks `PuzzleSession` to animate puzzle moves.

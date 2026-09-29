@@ -13,11 +13,16 @@ The surface where a user reads a guide while the puzzle view demonstrates the ac
 tutorial screen
 
 **Guide Section**:
-A major division of a guide, such as a solving phase or case family. It organizes blocks and may establish an initial
-puzzle state. _Avoid_: Chapter, module
+A hierarchical division of a guide that organizes blocks and may establish an initial puzzle state. A top-level Guide
+Section is normally a solving phase, such as the White Cross or middle layer. _Avoid_: Chapter, module
+
+**Guide Subsection**:
+A Guide Section nested inside another Guide Section, usually grouping configuration cases within a solving phase. The
+term is relative to its parent; it uses the same underlying model as any other Guide Section. _Avoid_: Block, step
 
 **Guide Block**:
-One coherent explanation unit with optional actions. It can be text-only, visual-only, or contain multiple moves.
+One leaf explanation unit with optional actions. It can be text-only, visual-only, or contain multiple moves, but does
+not contain sections or other blocks.
 _Avoid_: Step, slide, move
 
 **Guide Action**:

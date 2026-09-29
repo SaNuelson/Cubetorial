@@ -2,8 +2,10 @@ import {
   type Guide,
   type GuideBlock,
   GuideError,
+  type GuideNode,
   type GuideSection,
   type StickerSelector,
+  isGuideSection,
 } from './types';
 
 export function parseSelector(text: string): StickerSelector {
@@ -137,67 +139,93 @@ export function parseGuide(markdown: string): Guide {
         description.push(lines[index++].trim());
     }
     guide.description = description.join('\n').trim();
-    let section: GuideSection | undefined;
-    let block: GuideBlock | undefined;
-    const ensureSection = () => {
-        if (!section) {
-            section = {title: 'Guide', blocks: [], line: index + 1};
-            guide.sections.push(section);
-        }
-        return section;
-    };
+    const roots: DraftNode[] = [];
+    const stack: DraftNode[] = [];
     for (; index < lines.length; index++) {
         const text = lines[index].trim();
         const line = index + 1;
         const heading = /^(#+) (.+)$/.exec(text);
         if (heading) {
             if (heading[1].length === 1) throw new GuideError(line, 'Only one guide title is allowed.');
-            if (heading[1].length === 2) {
-                section = {title: heading[2].trim(), blocks: [], line};
-                guide.sections.push(section);
-                block = undefined;
-            } else {
-                block = {title: heading[2].trim(), body: '', actions: [], line};
-                ensureSection().blocks.push(block);
-            }
-        } else if (text.startsWith('>')) {
-            const directive = text.slice(1).trim();
-            if (!directive) continue;
-            const [name] = directive.split(/\s+/);
-            try {
-                if (legacyActionNames.has(name)) {
-                    throw new Error(`Action '${name}' must be embedded in the block text.`);
-                } else {
-                    (block ?? ensureSection()).setup = {
-                        fromSolved: directive.startsWith('#'),
-                        moves: directive.replace(/^#\s*/, ''),
-                        line,
-                    };
-                }
-            } catch (error) {
-                throw new GuideError(line, error instanceof Error ? error.message : String(error));
-            }
-        } else if (block) {
-            appendBlockText(block, text, line);
-        } else if (text) throw new GuideError(line, 'Paragraphs require a block heading.');
+            const level = heading[1].length;
+            const draft: DraftNode = {level, title: heading[2].trim(), line, content: [], children: []};
+            while (stack.length && stack[stack.length - 1].level >= level) stack.pop();
+            if (stack.length) stack[stack.length - 1].children.push(draft);
+            else roots.push(draft);
+            stack.push(draft);
+        } else if (stack.length) {
+            stack[stack.length - 1].content.push({text, line});
+        } else if (text) {
+            throw new GuideError(line, 'Paragraphs require a section or block heading.');
+        }
     }
-    guide.sections.forEach((entry) => entry.blocks.forEach((item) => {
-        item.body = item.body.trimEnd();
-    }));
+    for (const root of roots) {
+        if (root.level !== 2) throw new GuideError(root.line, 'Top-level guide sections must use level 2 headings.');
+        guide.sections.push(toSection(root));
+    }
     return guide;
 }
 
 export function exportGuide(guide: Guide) {
     const lines = ['---', `guideId: ${guide.guideId}`, `family: ${guide.family}`, '---', '', `# ${guide.title}`, '', guide.description, ''];
-    for (const section of guide.sections) {
-        lines.push(`## ${section.title}`);
-        if (section.setup) lines.push(`> ${section.setup.fromSolved ? '# ' : ''}${section.setup.moves}`.trimEnd());
-        lines.push('');
-        for (const block of section.blocks) {
-            lines.push(`### ${block.title}`);
-            if (block.setup) lines.push(`> ${block.setup.fromSolved ? '# ' : ''}${block.setup.moves}`.trimEnd());
-            lines.push('', block.body, '');
+    guide.sections.forEach((section) => appendNode(lines, section, 2));
+    return lines.join('\n');
+}
+
+type DraftNode = {
+    level: number;
+    title: string;
+    line: number;
+    content: { text: string; line: number }[];
+    children: DraftNode[];
+};
+
+function toSection(draft: DraftNode): GuideSection {
+    const section: GuideSection = {title: draft.title, nodes: [], line: draft.line};
+    section.setup = parseSetup(draft.content, true);
+    section.nodes = draft.children.map((child) => child.children.length ? toSection(child) : toBlock(child));
+    return section;
+}
+
+function toBlock(draft: DraftNode): GuideBlock {
+    const block: GuideBlock = {title: draft.title, body: '', actions: [], line: draft.line};
+    block.setup = parseSetup(draft.content, false, block);
+    block.body = block.body.trimEnd();
+    return block;
+}
+
+function parseSetup(content: DraftNode['content'], section: boolean, block?: GuideBlock) {
+    let setup: GuideBlock['setup'];
+    for (const {text, line} of content) {
+        if (text.startsWith('>')) {
+            const directive = text.slice(1).trim();
+            if (!directive) continue;
+            const [name] = directive.split(/\s+/);
+            if (legacyActionNames.has(name)) {
+                throw new GuideError(line, `Action '${name}' must be embedded in the block text.`);
+            }
+            setup = {
+                fromSolved: directive.startsWith('#'),
+                moves: directive.replace(/^#\s*/, ''),
+                line,
+            };
+        } else if (text && section) {
+            throw new GuideError(line, 'Section text requires a child block heading.');
+        } else if (block) {
+            appendBlockText(block, text, line);
         }
     }
-    return lines.join('\n');
+    return setup;
+}
+
+function appendNode(lines: string[], node: GuideNode, level: number) {
+    lines.push(`${'#'.repeat(level)} ${node.title}`);
+    if (node.setup) lines.push(`> ${node.setup.fromSolved ? '# ' : ''}${node.setup.moves}`.trimEnd());
+    lines.push('');
+
+    if (isGuideSection(node)) {
+        node.nodes.forEach((child) => appendNode(lines, child, level + 1));
+    } else {
+        lines.push(node.body, '');
+    }
 }

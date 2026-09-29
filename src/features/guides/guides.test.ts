@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { exportGuide, parseGuide, parseSelector } from '../../domain/guides/markdown';
+import { guideBlocks, isGuideSection } from '../../domain/guides/types';
 import { createRubik3Puzzle } from '../../domain/model';
 import { applySequence } from '../../domain/model/sequence';
 import { puzzleCatalog } from '../puzzleCatalog';
@@ -26,7 +27,7 @@ it('ports the Unity parser fixture', () => {
     expect(guide.family).toBe('Rubik3');
     expect(guide.title).toBe('Beginner Method');
     expect(guide.description).toBe('Learn the basics.');
-    const block = guide.sections[0].blocks[0];
+    const block = guideBlocks(guide.sections[0].nodes)[0];
     expect(block.body).toBe('Put the edge in place with `move F`, then `show UF:U`.');
     expect(block.setup).toMatchObject({fromSolved: true, moves: 'R U R\''});
     expect(block.actions[0]).toMatchObject({kind: 'move', notation: 'F'});
@@ -34,6 +35,37 @@ it('ports the Unity parser fixture', () => {
         kind: 'highlight',
         selectors: [{target: 'slot', pattern: 'UF', faces: ['U'], extra: false}],
     });
+});
+
+it('preserves nested sections and their block paths', () => {
+    const guide = parseGuide(`---
+family: Rubik3
+---
+# Nested guide
+Choose a case.
+## Last layer
+### Corner orientation cases
+#### No yellow corners
+Use \`move R D R'\`.
+#### One yellow corner
+Inspect the corner.
+`);
+    const subsection = guide.sections[0].nodes[0];
+
+    expect(isGuideSection(subsection)).toBe(true);
+    if (!isGuideSection(subsection)) return;
+    expect(subsection.title).toBe('Corner orientation cases');
+    expect(guideBlocks(subsection.nodes).map((block) => block.title)).toEqual([
+        'No yellow corners',
+        'One yellow corner',
+    ]);
+    expect(withoutLines(parseGuide(exportGuide(guide)))).toEqual(withoutLines(guide));
+
+    const compiled = compileGuide(guide, createRubik3Puzzle());
+    expect(compiled[0].sectionPath.map((section) => section.title)).toEqual([
+        'Last layer',
+        'Corner orientation cases',
+    ]);
 });
 
 function withoutLines(value: unknown): unknown {
@@ -53,7 +85,7 @@ for (const entry of guideCatalog) {
 }
 it('includes every phase and reference algorithm in the 3x3 beginner guide', () => {
     const guide = guideCatalog.find((entry) => entry.slug === 'beginner')!.guide;
-    const block = (title: string) => guide.sections.flatMap((section) => section.blocks)
+    const block = (title: string) => guide.sections.flatMap((section) => guideBlocks(section.nodes))
         .find((entry) => entry.title === title)!;
     const moves = (title: string) => block(title).actions
         .filter((action) => action.kind === 'move')
@@ -101,14 +133,14 @@ it('keeps unknown inline code as text and reports an authoring warning', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const guide = parseGuide(fixture.replace('`move F`', '`R`'));
 
-    expect(guide.sections[0].blocks[0].body).toContain('`R`');
-    expect(guide.sections[0].blocks[0].actions).toHaveLength(1);
+    expect(guideBlocks(guide.sections[0].nodes)[0].body).toContain('`R`');
+    expect(guideBlocks(guide.sections[0].nodes)[0].actions).toHaveLength(1);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("unknown inline guide directive 'R'"));
     warn.mockRestore();
 });
 it('expands a visible move sequence into source-bound atomic actions', () => {
     const guide = parseGuide(fixture.replace('`move F`', '`move R U R2`'));
-    const actions = guide.sections[0].blocks[0].actions;
+    const actions = guideBlocks(guide.sections[0].nodes)[0].actions;
 
     expect(actions.slice(0, 3).map((action) => action.kind === 'move' && action.notation)).toEqual(['R', 'U', 'R2']);
     expect(actions[0].source.text).toBe('move R U R2');
@@ -119,7 +151,7 @@ it('parses action aliases without changing action behavior', () => {
         .replace('`move F`', '`move F as "insert"`')
         .replace('`show UF:U`', '`show UF:U UR:U as "U edges"`') +
         '\n`focus F U as ""`\n`isolate @UF as ""`\n`text UF:U "Top" as "caption"`.');
-    const actions = guide.sections[0].blocks[0].actions;
+    const actions = guideBlocks(guide.sections[0].nodes)[0].actions;
 
     expect(actions[0]).toMatchObject({kind: 'move', notation: 'F', label: 'insert'});
     expect(actions[1]).toMatchObject({

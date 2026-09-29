@@ -18,15 +18,20 @@ Learn a practical first method for solving a 3x3 cube.
 
 ## First layer
 
-### White cross
+### Corner cases
+
+#### White on the side
 
 Find an edge that belongs in the white cross.
 ```
 
 `guideId` identifies the guide concept across language variants; `family` is a symbolic family reference. The first H1
-is the title, with following text as description. H2 creates sections; deeper headings create blocks under the current
-section. Block paragraphs become explanation text. Do not assume arbitrary nested section semantics until the parser
-contract is ported and tested.
+is the title, with following text as description. H2 creates top-level sections. Deeper headings follow normal Markdown
+hierarchy: a heading with child headings becomes a nested section, while a leaf heading becomes a block. Block
+paragraphs become explanation text. Sections may contain blocks and subsections to any Markdown-supported depth.
+
+The Guide Player opens on the top-level section index. Entering a section replaces the reader with that section's direct
+blocks and subsection links. A subsection opens the same way, and its sticky title returns to the parent section.
 
 Language is catalog metadata. Selection defaults to English and persists locally; unavailable languages show no guides
 rather than silently falling back.

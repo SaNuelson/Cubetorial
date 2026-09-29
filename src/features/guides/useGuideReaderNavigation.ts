@@ -3,7 +3,7 @@ import type { GuideController } from './guideController';
 
 const scrollSettleMilliseconds = 150;
 
-export function useGuideReaderNavigation(controller: GuideController, autoPlay: boolean) {
+export function useGuideReaderNavigation(controller: GuideController, autoPlay: boolean, viewKey: string) {
     const reader = useRef<HTMLDivElement>(null);
     const blockElements = useRef<(HTMLElement | null)[]>([]);
     const suppressScroll = useRef(false);
@@ -27,7 +27,7 @@ export function useGuideReaderNavigation(controller: GuideController, autoPlay: 
         });
 
         return () => observer.disconnect();
-    }, [controller]);
+    }, [controller, viewKey]);
 
     useEffect(() => () => clearTimeout(scrollTimer.current), []);
 
@@ -54,10 +54,6 @@ export function useGuideReaderNavigation(controller: GuideController, autoPlay: 
         releaseScrollSuppression();
     }
 
-    function navigateToSection(section: string) {
-        navigateToBlock(controller.blocks.findIndex((block) => block.section === section));
-    }
-
     function handleReaderScroll() {
         const container = reader.current;
         if (suppressScroll.current || !container) return;
@@ -76,14 +72,14 @@ export function useGuideReaderNavigation(controller: GuideController, autoPlay: 
         reader,
         blockElements,
         navigateToBlock,
-        navigateToSection,
         handleReaderScroll,
     };
 }
 
 function updateScrollBuffers(container: HTMLElement, elements: (HTMLElement | null)[]) {
-    const first = elements[0];
-    const last = elements[elements.length - 1];
+    const visible = elements.filter((element): element is HTMLElement => !!element);
+    const first = visible[0];
+    const last = visible[visible.length - 1];
     if (!first || !last) return;
 
     const halfHeight = container.clientHeight / 2;

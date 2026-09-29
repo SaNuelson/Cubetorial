@@ -15,8 +15,17 @@ export type GuideAction = (
     | { kind: 'annotation'; selector: StickerSelector; text: string }
     ) & { line: number; source: GuideActionSource; label?: string };
 export type GuideBlock = { title: string; body: string; setup?: StateSetup; actions: GuideAction[]; line: number };
-export type GuideSection = { title: string; setup?: StateSetup; blocks: GuideBlock[]; line: number };
+export type GuideSection = { title: string; setup?: StateSetup; nodes: GuideNode[]; line: number };
+export type GuideNode = GuideSection | GuideBlock;
 export type Guide = { guideId: string; family: string; title: string; description: string; sections: GuideSection[] };
+
+export function isGuideSection(node: GuideNode): node is GuideSection {
+    return 'nodes' in node;
+}
+
+export function guideBlocks(nodes: readonly GuideNode[]): GuideBlock[] {
+    return nodes.flatMap((node) => isGuideSection(node) ? guideBlocks(node.nodes) : [node]);
+}
 
 export class GuideError extends Error {
     constructor(readonly line: number, message: string) {

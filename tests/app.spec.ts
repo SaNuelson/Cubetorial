@@ -1,5 +1,10 @@
 import { expect, test } from '@playwright/test';
 
+async function openSection(page: import('@playwright/test').Page, title: string) {
+    await page.getByRole('navigation', {name: 'Guide sections'})
+        .getByRole('button', {name: new RegExp(title)}).click();
+}
+
 for (const puzzle of ['3x3', 'skewb']) {
     test(`${puzzle}: sandbox renders, turns, and restores`, async ({page}, info) => {
         const errors: string[] = [];
@@ -41,6 +46,7 @@ for (const puzzle of ['3x3', 'skewb']) {
         const errors: string[] = [];
         page.on('pageerror', (error) => errors.push(error.message));
         await page.goto(`/guides/${puzzle}/first-moves`);
+        await openSection(page, puzzle === '3x3' ? 'Pieces and places' : 'Around a corner');
         await expect(page.locator('canvas')).toBeVisible();
         await expect(page.locator('.guide-inline-action').first()).toBeVisible();
         await page.getByRole('button', {name: 'Play', exact: true}).click();
@@ -61,6 +67,7 @@ for (const puzzle of ['3x3', 'skewb']) {
 
     test(`${puzzle}: reader centers and executes blocks through both scroll limits`, async ({page}, info) => {
         await page.goto(`/guides/${puzzle}/first-moves`);
+        await openSection(page, puzzle === '3x3' ? 'Pieces and places' : 'Around a corner');
         const reader = page.locator('.guide-blocks');
         const blocks = reader.locator('article');
         await expect(blocks.first()).toBeVisible();
@@ -85,8 +92,7 @@ for (const puzzle of ['3x3', 'skewb']) {
         await expect(blocks.last()).toHaveAttribute('aria-current', 'step');
         await expect.poll(() => centerDistance(count - 1)).toBeLessThan(2);
         await expect(page.getByRole('button', {name: 'Play', exact: true})).toBeVisible();
-        // Both demonstration guides end with a text-only summary.
-        await expect(page.getByRole('status')).toContainText(`Block ${count} of ${count}`);
+        await expect(page.getByRole('status')).toContainText(`Block ${count} of`);
         await page.screenshot({path: info.outputPath(`${puzzle}-reader-end.png`), fullPage: true});
 
         await page.mouse.wheel(0, -10000);
@@ -101,6 +107,9 @@ for (const puzzle of ['3x3', 'skewb']) {
 
     test(`${puzzle}: focus animates and highlights mute unselected stickers`, async ({page}, info) => {
         await page.goto(`/guides/${puzzle}/first-moves`);
+        await page.getByLabel('Guide options').click();
+        await page.getByLabel('Auto-play').uncheck();
+        await openSection(page, puzzle === '3x3' ? 'Pieces and places' : 'Around a corner');
         const canvas = page.locator('canvas');
         await expect(canvas).toBeVisible();
         await expect.poll(() => canvas.evaluate((element) => {
@@ -169,7 +178,7 @@ for (const puzzle of ['3x3', 'skewb']) {
 
 test('a visible move sequence highlights its current atomic turn', async ({page}) => {
     await page.goto('/guides/3x3/first-moves');
-    await page.getByLabel('Section').selectOption('A short sequence');
+    await openSection(page, 'A short sequence');
     await expect(page.getByRole('status')).toContainText('Block 4');
     await page.getByRole('button', {name: 'Next block', exact: true}).click();
     await expect(page.getByRole('status')).toContainText('Action 4 of 4');
@@ -181,6 +190,7 @@ test('a visible move sequence highlights its current atomic turn', async ({page}
 
 test('inline actions hide authoring syntax behind reader-facing labels', async ({page}) => {
     await page.goto('/guides/3x3/first-moves');
+    await openSection(page, 'Pieces and places');
     const activeBlock = page.locator('.guide-block').first();
 
     await expect(activeBlock.locator('.guide-inline-action')).toHaveText([
@@ -195,13 +205,30 @@ test('inline actions hide authoring syntax behind reader-facing labels', async (
 test('the beginner guide exposes every phase and keeps algorithms visible', async ({page}) => {
     await page.goto('/guides/3x3/beginner');
     await expect(page.getByRole('status')).toContainText('Block 1 of 33');
-    await page.getByLabel('Section').selectOption('Position the yellow corners');
+    await openSection(page, 'Position the yellow corners');
 
     const activeBlock = page.locator('.guide-block[aria-current="step"]');
     await expect(activeBlock).toContainText('Find correctly placed corners');
     await page.getByRole('button', {name: 'Cycle the remaining corners'}).click();
     await expect(page.locator('.guide-block[aria-current="step"] .guide-inline-action'))
         .toHaveText("R' B R' F2 R B' R' F2 R2 D'");
+});
+
+test('nested guide sections open recursively and navigate between siblings', async ({page}) => {
+    await page.goto('/guides/3x3/nesting-demo');
+    await openSection(page, 'First chapter');
+    await page.getByRole('button', {name: /Corner cases/}).click();
+    await expect(page.getByRole('button', {name: /First chapter Corner cases/})).toBeVisible();
+
+    await page.getByRole('button', {name: /Detailed cases/}).click();
+    await expect(page.getByRole('button', {name: /Corner cases Detailed cases/})).toBeVisible();
+    await page.getByRole('button', {name: /Next section Alternate details/}).click();
+    await expect(page.getByRole('button', {name: /Previous section Detailed cases/})).toBeVisible();
+
+    await page.getByRole('button', {name: /Corner cases Alternate details/}).click();
+    await page.getByRole('button', {name: /Next section Edge cases/}).click();
+    await expect(page.getByRole('button', {name: /First chapter Edge cases/})).toBeVisible();
+    await expect(page.getByRole('button', {name: /Previous section Corner cases/})).toBeVisible();
 });
 
 test('guide options persist auto-play and playback speed', async ({page}, info) => {

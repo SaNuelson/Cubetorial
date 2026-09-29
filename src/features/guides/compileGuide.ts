@@ -2,6 +2,7 @@ import {
   type Guide,
   type GuideBlock,
   GuideError,
+  type GuideSection,
   type StateSetup,
   type StickerSelector,
 } from '../../domain/guides/types';
@@ -13,7 +14,7 @@ import type { PuzzleViewState } from '../../presentation/puzzleViewState';
 export type GuideBoundary = { state: PuzzleState; viewState: PuzzleViewState };
 export type CompiledBlock = {
     block: GuideBlock;
-    section: string;
+    sectionPath: readonly GuideSection[];
     boundaries: GuideBoundary[];
     moves: (ResolvedMove | undefined)[]
 };
@@ -50,9 +51,15 @@ export function compileGuide(guide: Guide, puzzle: Puzzle): CompiledBlock[] {
             throw new GuideError(value.line, (error as Error).message);
         }
     };
-    for (const section of guide.sections) {
+    const compileSection = (section: GuideSection, parentPath: readonly GuideSection[]) => {
+        const sectionPath = [...parentPath, section];
         setup(section.setup);
-        for (const block of section.blocks) {
+        for (const node of section.nodes) {
+            if ('nodes' in node) {
+                compileSection(node, sectionPath);
+                continue;
+            }
+            const block = node;
             setup(block.setup);
             let viewState: PuzzleViewState = {
                 highlights: [],
@@ -106,9 +113,10 @@ export function compileGuide(guide: Guide, puzzle: Puzzle): CompiledBlock[] {
                 moves.push(move);
                 boundaries.push({state, viewState});
             }
-            blocks.push({block, section: section.title, boundaries, moves});
+            blocks.push({block, sectionPath, boundaries, moves});
         }
-    }
+    };
+    guide.sections.forEach((section) => compileSection(section, []));
     if (!blocks.length) throw new GuideError(1, 'Guide contains no blocks.');
     return blocks;
 }
