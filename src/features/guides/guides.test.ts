@@ -151,10 +151,10 @@ The same piece remains relevant.
 `);
     const blocks = compileGuide(guide, createRubik3Puzzle());
 
-    expect(blocks[0].boundaries[1].effects.isolation).toEqual(['UF:U', 'UF:F']);
-    expect(blocks[0].boundaries[2].effects.isolation).toEqual(['UF:U', 'UF:F']);
-    expect(blocks[1].boundaries[0].effects.isolation).toEqual(['UF:U', 'UF:F']);
-    expect(blocks[2].boundaries[1].effects.isolation).toBeUndefined();
+    expect(blocks[0].boundaries[1].viewState.isolation).toEqual(['UF:U', 'UF:F']);
+    expect(blocks[0].boundaries[2].viewState.isolation).toEqual(['UF:U', 'UF:F']);
+    expect(blocks[1].boundaries[0].viewState.isolation).toEqual(['UF:U', 'UF:F']);
+    expect(blocks[2].boundaries[1].viewState.isolation).toBeUndefined();
 });
 it('handles replay, pause/resume, backwards navigation and cancellation', async () => {
     const guide = parseGuide(fixture);
@@ -233,7 +233,7 @@ Use \`focus F U\`, then \`move R\`.
 
     controller.play();
     expect(controller.getSnapshot()).toMatchObject({action: 0, busy: true});
-    expect(controller.getSnapshot().effects.focus).toEqual({id: 'F', up: 'U'});
+    expect(controller.getSnapshot().viewState.focus).toEqual({id: 'F', up: 'U'});
     expect(delay).toHaveBeenCalledWith(0.55);
     expect(session.getSnapshot().transition).toBeUndefined();
 
@@ -278,7 +278,7 @@ Then use \`move F\`.
     void controller.navigate(1, false);
 
     expect(controller.getSnapshot()).toMatchObject({block: 1, action: 2, playing: false, busy: false});
-    expect(controller.getSnapshot().effects.focus).toEqual({id: 'F', up: 'U'});
-    expect(controller.getSnapshot().effects.isolation).toEqual(['UF:U', 'UF:F']);
+    expect(controller.getSnapshot().viewState.focus).toEqual({id: 'F', up: 'U'});
+    expect(controller.getSnapshot().viewState.isolation).toEqual(['UF:U', 'UF:F']);
     expect(session.getSnapshot().transition).toBeUndefined();
 });

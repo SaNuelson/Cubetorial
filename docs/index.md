@@ -9,6 +9,7 @@ exists today.
 - [Touch and pointer controls](product/controls.md)
 - [Guide Markdown compatibility](product/guide-markdown.md)
 - [Architecture](architecture/overview.md)
+- [Code tour](architecture/code-tour.md)
 - [Current versus target](architecture/current-vs-target.md)
 - [Guide player orchestration decision](adr/0001-guide-player-orchestrates-guide-and-presentation.md)
 - [Navigation prototype](prototypes/ui-flow.md)

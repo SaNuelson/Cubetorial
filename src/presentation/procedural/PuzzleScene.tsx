@@ -4,7 +4,7 @@ import { Quaternion, Vector3 } from 'three';
 import type { PuzzleSession, Transition } from '../../features/puzzleSession';
 import { piecePose } from '../poses';
 import type { PuzzleViewDefinition } from '../puzzleViewDefinition';
-import { emptyEffects, type ViewEffects } from '../viewEffects';
+import { defaultPuzzleViewState, type PuzzleViewState } from '../puzzleViewState';
 import { createPieceGeometry } from './geometry';
 import { PuzzlePiece } from './PuzzlePiece';
 import { SceneCamera } from '../SceneCamera';
@@ -12,7 +12,7 @@ import { SceneCamera } from '../SceneCamera';
 type PuzzleSceneProps = {
     session: PuzzleSession;
     definition: PuzzleViewDefinition;
-    effects?: ViewEffects;
+    viewState?: PuzzleViewState;
     viewKey?: string;
 };
 
@@ -28,7 +28,7 @@ export function PuzzleScene(props: PuzzleSceneProps) {
     );
 }
 
-function Scene({session, definition, effects = emptyEffects, viewKey}: PuzzleSceneProps) {
+function Scene({session, definition, viewState = defaultPuzzleViewState, viewKey}: PuzzleSceneProps) {
     const snapshot = useSyncExternalStore(
         session.subscribe,
         session.getSnapshot,
@@ -56,7 +56,7 @@ function Scene({session, definition, effects = emptyEffects, viewKey}: PuzzleSce
                             key={pose.piece.id}
                             pose={pose}
                             geometry={geometries[placed.pieceIndex]}
-                            effects={effects}
+                            viewState={viewState}
                             animation={isMoving ? animation : undefined}
                         />
                     );
@@ -64,7 +64,7 @@ function Scene({session, definition, effects = emptyEffects, viewKey}: PuzzleSce
             </group>
 
             <SceneCamera
-                focus={effects.focus}
+                focus={viewState.focus}
                 viewKey={viewKey}
                 playbackRate={snapshot.playbackRate}
             />

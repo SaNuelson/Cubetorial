@@ -5,7 +5,7 @@ import type { Camera } from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { FOCUS_DURATION_SECONDS, type PlaybackRate } from '../playback';
 import { focusCameraPose, interpolateCameraPose, type CameraPose } from './cameraTransition';
-import type { ViewEffects } from './viewEffects';
+import type { PuzzleViewState } from './puzzleViewState';
 
 type CameraFlight = {
     from: CameraPose;
@@ -14,7 +14,7 @@ type CameraFlight = {
 };
 
 type SceneCameraProps = {
-    focus: ViewEffects['focus'];
+    focus: PuzzleViewState['focus'];
     viewKey?: string;
     playbackRate: PlaybackRate;
 };

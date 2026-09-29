@@ -1,23 +1,23 @@
 import { Edges, Html } from '@react-three/drei';
 import { Color, Quaternion, Vector3 } from 'three';
 import { faceColors, type piecePose, vector } from '../poses';
-import type { ViewEffects } from '../viewEffects';
+import type { PuzzleViewState } from '../puzzleViewState';
 import type { PieceGeometry } from './geometry';
 
 type PuzzlePieceProps = {
     pose: ReturnType<typeof piecePose>;
     geometry: PieceGeometry;
-    effects: ViewEffects;
+    viewState: PuzzleViewState;
     animation?: {
         rotation: Quaternion;
         position: Vector3;
     };
 };
 
-export function PuzzlePiece({pose, geometry, effects, animation}: PuzzlePieceProps) {
+export function PuzzlePiece({pose, geometry, viewState, animation}: PuzzlePieceProps) {
     const rotation = pose.rotation.clone();
     const position = animation?.position ?? new Vector3();
-    const hasHighlight = effects.highlights.length > 0;
+    const hasHighlight = viewState.highlights.length > 0;
 
     if (animation) {
         rotation.premultiply(animation.rotation);
@@ -31,8 +31,8 @@ export function PuzzlePiece({pose, geometry, effects, animation}: PuzzlePiecePro
 
             {geometry.stickers.map((sticker) => {
                 const stickerId = `${pose.piece.id}:${sticker.face}`;
-                const highlighted = effects.highlights.includes(stickerId);
-                const excluded = !!effects.isolation && !effects.isolation.includes(stickerId);
+                const highlighted = viewState.highlights.includes(stickerId);
+                const excluded = !!viewState.isolation && !viewState.isolation.includes(stickerId);
 
                 return (
                     <mesh
@@ -76,7 +76,7 @@ export function PuzzlePiece({pose, geometry, effects, animation}: PuzzlePiecePro
                 );
             })}
 
-            {effects.annotations.map((annotation, index) => {
+            {viewState.annotations.map((annotation, index) => {
                 // A selection can cover many stickers; its first sticker anchors the label.
                 const anchorId = annotation.stickers[0];
                 const anchor = geometry.stickers.find(

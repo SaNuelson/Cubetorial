@@ -146,8 +146,8 @@ for (const puzzle of ['3x3', 'skewb']) {
             for (let i = 0; i < pixels.length; i += 4) {
                 if (!pixels[i + 3]) continue;
                 const [r, g, b] = pixels.subarray(i, i + 3);
-                if (r > g * 1.5 && r > b * 1.5) counts.red++;
-                if (g > r * 1.3 && g > b * 1.2) counts.green++;
+                if (r > 120 && r > g * 1.5 && r > b * 1.5) counts.red++;
+                if (g > 120 && g > r * 1.3 && g > b * 1.2) counts.green++;
                 if (r < 100 && g > 160 && b > 170) counts.cyan++;
             }
             return counts;
@@ -155,6 +155,7 @@ for (const puzzle of ['3x3', 'skewb']) {
         const before = await readColors();
         await page.getByRole('button', {name: 'Next action', exact: true}).click();
         await expect.poll(async () => (await readColors()).cyan).toBeGreaterThan(30);
+        await expect(page.getByRole('status')).toContainText('Action 2 of 3');
         const after = await readColors();
         expect(before.red).toBeGreaterThan(100);
         expect(before.green).toBeGreaterThan(100);

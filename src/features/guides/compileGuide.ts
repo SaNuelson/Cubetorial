@@ -8,13 +8,13 @@ import {
 import type { Puzzle, PuzzleState } from '../../domain/model';
 import { applySequence, type ResolvedMove, resolveMove } from '../../domain/model/sequence';
 import { piecePose, vector } from '../../presentation/poses';
-import type { ViewEffects } from '../../presentation/viewEffects';
+import type { PuzzleViewState } from '../../presentation/puzzleViewState';
 
-export type Boundary = { state: PuzzleState; effects: ViewEffects };
+export type GuideBoundary = { state: PuzzleState; viewState: PuzzleViewState };
 export type CompiledBlock = {
     block: GuideBlock;
     section: string;
-    boundaries: Boundary[];
+    boundaries: GuideBoundary[];
     moves: (ResolvedMove | undefined)[]
 };
 
@@ -54,7 +54,7 @@ export function compileGuide(guide: Guide, puzzle: Puzzle): CompiledBlock[] {
         setup(section.setup);
         for (const block of section.blocks) {
             setup(block.setup);
-            let effects: ViewEffects = {
+            let viewState: PuzzleViewState = {
                 highlights: [],
                 isolation: resolveIsolation(state, isolationSelections),
                 annotations: [],
@@ -62,7 +62,7 @@ export function compileGuide(guide: Guide, puzzle: Puzzle): CompiledBlock[] {
             let selections: StickerSelector[] = [];
             let notes: { selector: StickerSelector; text: string }[] = [];
             let focus: { id: string; up?: string } | undefined;
-            const boundaries: Boundary[] = [{state, effects}];
+            const boundaries: GuideBoundary[] = [{state, viewState}];
             const moves: (ResolvedMove | undefined)[] = [];
             for (const action of block.actions) {
                 let move: ResolvedMove | undefined;
@@ -91,7 +91,7 @@ export function compileGuide(guide: Guide, puzzle: Puzzle): CompiledBlock[] {
                         const slotIndex = state.piecesBySlot.findIndex((placed) => placed.pieceIndex === pieceIndex);
                         resolvedFocus = {...focus, id: puzzle.slots[slotIndex].id};
                     }
-                    effects = {
+                    viewState = {
                         highlights: selections.flatMap((selector) => resolveSelector(state, selector)),
                         isolation: resolveIsolation(state, isolationSelections),
                         annotations: notes.map((note) => ({
@@ -104,7 +104,7 @@ export function compileGuide(guide: Guide, puzzle: Puzzle): CompiledBlock[] {
                     throw new GuideError(action.line, (error as Error).message);
                 }
                 moves.push(move);
-                boundaries.push({state, effects});
+                boundaries.push({state, viewState});
             }
             blocks.push({block, section: section.title, boundaries, moves});
         }

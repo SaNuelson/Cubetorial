@@ -1,6 +1,6 @@
 import type { PuzzleState } from '../../domain/model';
 import { invertMove, type ResolvedMove } from '../../domain/model/sequence';
-import type { ViewEffects } from '../../presentation/viewEffects';
+import type { PuzzleViewState } from '../../presentation/puzzleViewState';
 import { FOCUS_DURATION_SECONDS, VISUAL_ACTION_DURATION_SECONDS } from '../../playback';
 import { PuzzleSession } from '../puzzleSession';
 import type { CompiledBlock } from './compileGuide';
@@ -10,7 +10,7 @@ type Snapshot = {
     action: number;
     playing: boolean;
     busy: boolean;
-    effects: ViewEffects;
+    viewState: PuzzleViewState;
     revision: number;
 };
 
@@ -34,7 +34,7 @@ export class GuideController {
             action: initialAction,
             playing: false,
             busy: false,
-            effects: initialBoundary.effects,
+            viewState: initialBoundary.viewState,
             revision: 0,
         };
         session.replace(initialBoundary.state);
@@ -64,7 +64,7 @@ export class GuideController {
             action: nextAction,
             playing: false,
             busy: false,
-            effects: boundary.effects,
+            viewState: boundary.viewState,
             revision: this.snapshot.revision + 1,
         });
     }
@@ -168,7 +168,7 @@ export class GuideController {
             action: destinationAction,
             playing: false,
             busy: true,
-            effects: destinationBoundary.effects,
+            viewState: destinationBoundary.viewState,
             revision: this.snapshot.revision + 1,
         });
 
@@ -218,7 +218,7 @@ export class GuideController {
             await this.session.play(move, false);
         } else {
             // Apply visual effects before waiting so the authored action remains visible on screen.
-            this.publish({effects: boundary.effects});
+            this.publish({viewState: boundary.viewState});
             const duration = action.kind === 'focus'
                 ? FOCUS_DURATION_SECONDS
                 : VISUAL_ACTION_DURATION_SECONDS;
@@ -233,7 +233,7 @@ export class GuideController {
         this.publish({
             action: actionIndex + 1,
             busy: false,
-            effects: boundary.effects,
+            viewState: boundary.viewState,
         });
     }
 }

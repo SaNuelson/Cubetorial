@@ -42,7 +42,8 @@ Puzzle Model -> no UI or rendering framework
 ```
 
 The compiler/controller live in `src/features/guides/`. The shared `PuzzleSession` owns animation progress and committed
-state. Presentation ticks it; tests can advance it without rendering. See
+state. Presentation ticks it; tests can advance it without rendering. Browser synchronization for reader scrolling and
+persisted options stays in focused React hooks rather than leaking into the controller. See
 the [orchestration decision](../adr/0001-guide-player-orchestrates-guide-and-presentation.md).
 
 ## Application structure

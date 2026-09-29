@@ -1,13 +1,13 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { positionOf } from './poses';
-import type { ViewEffects } from './viewEffects';
+import type { PuzzleViewState } from './puzzleViewState';
 
 export type CameraPose = {
     rotation: Quaternion;
     distance: number;
 };
 
-export function focusCameraPose(focus: ViewEffects['focus']): CameraPose {
+export function focusCameraPose(focus: PuzzleViewState['focus']): CameraPose {
     const direction = focus ? positionOf(focus.id).normalize() : new Vector3(4, 3, 5).normalize();
     const up = focus?.up ? positionOf(focus.up).normalize() : new Vector3(0, 1, 0);
 

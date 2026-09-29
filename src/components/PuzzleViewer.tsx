@@ -2,7 +2,7 @@ import { Component, type ReactNode } from 'react';
 import type { PuzzleSession } from '../features/puzzleSession';
 import { PuzzleScene } from '../presentation/procedural/PuzzleScene';
 import type { PuzzleViewDefinition } from '../presentation/puzzleViewDefinition';
-import type { ViewEffects } from '../presentation/viewEffects';
+import type { PuzzleViewState } from '../presentation/puzzleViewState';
 
 class CanvasBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
     state = {failed: false};
@@ -20,7 +20,7 @@ class CanvasBoundary extends Component<{ children: ReactNode }, { failed: boolea
 export default function PuzzleViewer(props: {
     session: PuzzleSession;
     definition: PuzzleViewDefinition;
-    effects?: ViewEffects;
+    viewState?: PuzzleViewState;
     viewKey?: string
 }) {
     return <div className="puzzle-view" aria-label="Interactive puzzle view">
