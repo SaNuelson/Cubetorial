@@ -1,5 +1,6 @@
 export const PuzzleFamily = {
     Rubik3: 'Rubik3',
+    Rubik4: 'Rubik4',
     Skewb: 'Skewb',
 } as const;
 

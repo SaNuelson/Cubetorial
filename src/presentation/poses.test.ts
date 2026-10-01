@@ -1,10 +1,14 @@
 import { Quaternion, Vector3 } from 'three';
 import { expect, it } from 'vitest';
-import { createRubik3Puzzle, createSkewbPuzzle } from '../domain/model';
+import { createRubik3Puzzle, createRubik4Puzzle, createSkewbPuzzle } from '../domain/model';
 import { piecePose, vector } from './poses';
-import { rubik3ViewDefinition, skewbViewDefinition } from './procedural/proceduralViewDefinitions';
+import { rubik3ViewDefinition, rubik4ViewDefinition, skewbViewDefinition } from './procedural/proceduralViewDefinitions';
 
-for (const [factory, definition] of [[createRubik3Puzzle, rubik3ViewDefinition], [createSkewbPuzzle, skewbViewDefinition]] as const) {
+for (const [factory, definition] of [
+    [createRubik3Puzzle, rubik3ViewDefinition],
+    [createRubik4Puzzle, rubik4ViewDefinition],
+    [createSkewbPuzzle, skewbViewDefinition],
+] as const) {
     it(`${definition.family}: animated sticker normals match direct state poses`, () => {
         const puzzle = factory();
         let state = puzzle.solvedState;
@@ -21,6 +25,8 @@ for (const [factory, definition] of [[createRubik3Puzzle, rubik3ViewDefinition],
                         const direct = vector(face).applyQuaternion(after.rotation);
                         expect(animated.distanceTo(direct), `${move.notation}: ${before.piece.id}/${face}`).toBeLessThan(0.00001);
                     }
+                    const animatedPosition = before.position.clone().applyQuaternion(turn);
+                    expect(animatedPosition.distanceTo(after.position), `${move.notation}: ${before.piece.id} position`).toBeLessThan(0.00001);
                 }
                 state = next;
             }

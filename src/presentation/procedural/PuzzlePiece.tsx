@@ -16,11 +16,12 @@ type PuzzlePieceProps = {
 
 export function PuzzlePiece({pose, geometry, viewState, animation}: PuzzlePieceProps) {
     const rotation = pose.rotation.clone();
-    const position = animation?.position ?? new Vector3();
+    const position = pose.position.clone();
     const hasHighlight = viewState.highlights.length > 0;
 
     if (animation) {
         rotation.premultiply(animation.rotation);
+        position.applyQuaternion(animation.rotation).add(animation.position);
     }
 
     return (

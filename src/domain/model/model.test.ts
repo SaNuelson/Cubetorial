@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRubik3Puzzle, createSkewbPuzzle, PlacedPiece, PuzzleMove, PuzzleState, SlotMove } from './index';
+import { createRubik3Puzzle, createRubik4Puzzle, createSkewbPuzzle, PlacedPiece, PuzzleMove, PuzzleState, SlotMove } from './index';
 import { applySequence, invertMove, resolveMove } from './sequence';
 import unityFixtures from './unity-fixtures.json';
 
@@ -20,7 +20,7 @@ for (const fixture of unityFixtures) {
     });
 }
 
-describe.each([[createRubik3Puzzle, 26, 4], [createSkewbPuzzle, 14, 3]] as const)('model parity', (factory, count, order) => {
+describe.each([[createRubik3Puzzle, 26, 4], [createRubik4Puzzle, 56, 4], [createSkewbPuzzle, 14, 3]] as const)('model parity', (factory, count, order) => {
     const puzzle = factory();
     it('creates the expected solved topology', () => {
         expect(puzzle.pieces).toHaveLength(count);
@@ -50,9 +50,23 @@ describe.each([[createRubik3Puzzle, 26, 4], [createSkewbPuzzle, 14, 3]] as const
         expect(() => new PuzzleState(puzzle, entries)).toThrow('exactly once');
         entries[1] = new PlacedPiece(1, 99);
         expect(() => new PuzzleState(puzzle, entries)).toThrow('orientation');
-        expect(() => puzzle.solvedState.apply(new PuzzleMove('bad', [new SlotMove(0, 1, 0)]))).toThrow('permute');
+        const compatibleDestination = puzzle.slots.findIndex((slot, index) => index > 0 && slot.kind.id === puzzle.slots[0].kind.id);
+        expect(() => puzzle.solvedState.apply(new PuzzleMove('bad', [new SlotMove(0, compatibleDestination, 0)]))).toThrow('permute');
         expect(() => resolveMove(puzzle, 'Q')).toThrow('Unknown');
     });
+});
+
+it('generates distinct 4x4 outer, inner, and wide layer turns', () => {
+    const puzzle = createRubik4Puzzle();
+    expect(puzzle.moves.map((move) => move.notation)).toEqual([
+        'R', 'L', 'U', 'D', 'F', 'B',
+        'r', 'l', 'u', 'd', 'f', 'b',
+        'Rw', 'Lw', 'Uw', 'Dw', 'Fw', 'Bw',
+    ]);
+    expect(puzzle.getMove('R').slotMoves).toHaveLength(16);
+    expect(puzzle.getMove('r').slotMoves).toHaveLength(12);
+    expect(puzzle.getMove('Rw').slotMoves).toHaveLength(28);
+    expect(applySequence(puzzle.solvedState, "Rw Rw Rw Rw").isSolved()).toBe(true);
 });
 
 it('matches C# R move fixtures', () => {

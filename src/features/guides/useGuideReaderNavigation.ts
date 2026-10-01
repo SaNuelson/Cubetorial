@@ -83,8 +83,10 @@ function updateScrollBuffers(container: HTMLElement, elements: (HTMLElement | nu
     if (!first || !last) return;
 
     const halfHeight = container.clientHeight / 2;
-    container.style.setProperty('--start-buffer', `${Math.max(0, halfHeight - first.offsetHeight / 2)}px`);
-    container.style.setProperty('--end-buffer', `${Math.max(0, halfHeight - last.offsetHeight / 2)}px`);
+    const previousShortcut = container.querySelector<HTMLElement>('.guide-section-shortcut.is-previous');
+    const nextShortcut = container.querySelector<HTMLElement>('.guide-section-shortcut.is-next');
+    container.style.setProperty('--start-buffer', `${Math.max(0, halfHeight - first.offsetHeight / 2 - (previousShortcut?.offsetHeight ?? 0))}px`);
+    container.style.setProperty('--end-buffer', `${Math.max(0, halfHeight - last.offsetHeight / 2 - (nextShortcut?.offsetHeight ?? 0))}px`);
 }
 
 function findClosestBlock(elements: (HTMLElement | null)[], readingPosition: number) {

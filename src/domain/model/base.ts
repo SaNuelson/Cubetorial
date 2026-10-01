@@ -19,6 +19,7 @@ export class Piece {
         public readonly id: string,
         public readonly kind: PieceKind,
         public readonly stickerFaceIds: readonly string[],
+        public readonly position?: readonly [number, number, number],
     ) {
     }
 }
@@ -28,6 +29,7 @@ export class PieceSlot {
         public readonly id: string,
         public readonly kind: PieceKind,
         public readonly surfaceFaceIds: readonly string[],
+        public readonly position?: readonly [number, number, number],
     ) {
     }
 }

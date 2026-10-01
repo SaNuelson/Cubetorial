@@ -7,12 +7,12 @@ repository is the early TypeScript/web port of the Unity app, targeting phones f
 
 - React 18 and TypeScript, with React Router 7 framework mode and Vite.
 - Client-side app (`ssr: false`), with Three.js, React Three Fiber, and Drei for presentation.
-- Plain TypeScript puzzle model and Rubik3/Skewb factories.
-- Procedural 3x3 and Skewb geometry, stickers, orientation, and animated turns.
+- Plain TypeScript puzzle model with Rubik3, generated Rubik4, and Skewb factories.
+- Procedural 3x3, 4x4, and Skewb geometry, stickers, orientation, and animated turns.
 - Sandbox with orbit, inverse moves, undo/redo, scramble, and reset.
 - Markdown guide interpreter and deterministic guide player.
 
-Try `/sandbox/3x3`, `/sandbox/skewb`, or the two short English guides under `/guides`. Translations, complete beginner
+Try `/sandbox/3x3`, `/sandbox/4x4`, `/sandbox/skewb`, or the English guides under `/guides`. Translations, complete beginner
 curricula, and piece-drag gestures remain future work.
 
 ## Development

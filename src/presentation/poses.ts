@@ -29,5 +29,26 @@ export function piecePose(state: PuzzleState, slotIndex: number) {
     const placed = state.getPieceInSlot(slotIndex);
     const piece = state.puzzle.pieces[placed.pieceIndex];
     const slot = state.puzzle.slots[slotIndex];
-    return {piece, slot, rotation: pieceRotation(piece.id, slot.id, placed.orientation)};
+    const rotation = piece.position && slot.position
+        ? surfaceRotation(piece.stickerFaceIds, slot.surfaceFaceIds, placed.orientation)
+        : pieceRotation(piece.id, slot.id, placed.orientation);
+    return {
+        piece,
+        slot,
+        rotation,
+        position: slot.position ? new Vector3(...slot.position) : new Vector3(),
+    };
+}
+
+function surfaceRotation(homeFaces: readonly string[], slotFaces: readonly string[], orientation: number) {
+    if (homeFaces.length === 1) {
+        return new Quaternion().setFromUnitVectors(vector(homeFaces[0]), vector(slotFaces[0]));
+    }
+    const sourceA = vector(homeFaces[0]);
+    const sourceB = vector(homeFaces[1]);
+    const targetA = vector(slotFaces[orientation % slotFaces.length]);
+    const targetB = vector(slotFaces[(1 + orientation) % slotFaces.length]);
+    const source = new Matrix4().makeBasis(sourceA, sourceB, sourceA.clone().cross(sourceB));
+    const target = new Matrix4().makeBasis(targetA, targetB, targetA.clone().cross(targetB));
+    return new Quaternion().setFromRotationMatrix(target.multiply(source.transpose()));
 }

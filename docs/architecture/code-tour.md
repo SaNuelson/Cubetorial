@@ -42,7 +42,8 @@ changing state, subscriptions, cancellation, and playback lifecycles.
 ## Useful entry points
 
 Start with `domain/model/base.ts` to understand puzzle vocabulary, then inspect one concrete definition such as
-`domain/model/rubik3.ts`. For guide behavior, read `domain/guides/types.ts`, `compileGuide.ts`, and
+`domain/model/rubik3.ts`. `domain/model/cubeNxN.ts` shows how repeated pieces and move permutations are generated from
+coordinates for larger cube orders. For guide behavior, read `domain/guides/types.ts`, `compileGuide.ts`, and
 `guideController.ts` in that order. Read React components afterward; they should reveal wiring rather than hidden puzzle
 rules.
 

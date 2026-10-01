@@ -36,7 +36,7 @@ function Scene({session, definition, viewState = defaultPuzzleViewState, viewKey
     );
     const geometries = usePieceGeometries(session, definition);
     const animation = getMoveAnimation(snapshot.transition, definition);
-    const puzzleScale = definition.family === 'Skewb' ? 1.4 : 1;
+    const puzzleScale = definition.puzzleScale ?? (definition.family === 'Skewb' ? 1.4 : 1);
 
     useFrame((_, delta) => session.tick(Math.min(delta, 0.05)));
 
@@ -75,7 +75,7 @@ function Scene({session, definition, viewState = defaultPuzzleViewState, viewKey
 function usePieceGeometries(session: PuzzleSession, definition: PuzzleViewDefinition) {
     const geometries = useMemo(() => {
         const isSkewb = definition.family === 'Skewb';
-        return session.puzzle.pieces.map((piece) => createPieceGeometry(piece.id, isSkewb));
+        return session.puzzle.pieces.map((piece) => createPieceGeometry(piece, isSkewb, definition.cubieSize));
     }, [session, definition]);
 
     useEffect(() => {

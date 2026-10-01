@@ -69,7 +69,8 @@ A twisty puzzle with faces, pieces, slots, stickers, legal moves, and solved-sta
 cube-specific discussion)
 
 **Puzzle Family**:
-A concrete supported kind of puzzle with its own topology and move set, such as Rubik3 or Skewb. _Avoid_: Cube type
+A concrete supported kind of puzzle with its own topology and move set, such as Rubik3, Rubik4, or Skewb. Cube orders
+may share a generator while remaining distinct families for guide compatibility. _Avoid_: Cube type
 
 **Puzzle Reference**:
 A symbolic name in guide content identifying a puzzle family, move, slot, piece, sticker, or face. _Avoid_: Scene
@@ -91,6 +92,10 @@ A physical puzzle part that moves between slots and carries stickers. _Avoid_: C
 **Slot**:
 A position on the puzzle that can be occupied by a piece. Its identity stays fixed when a different piece occupies it.
 _Avoid_: Cell
+
+**Spatial Position**:
+Optional coordinates attached to generated pieces and slots for presentation. They locate repeated centers and edge
+pieces without making coordinates their logical identity or adding rendering concerns to move definitions.
 
 **Sticker**:
 A visible facelet on a piece, selectable by current slot or physical piece identity. _Avoid_: Color square

@@ -1,6 +1,7 @@
 import { BoxGeometry, BufferGeometry, Float32BufferAttribute, Vector3 } from 'three';
 import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js';
 import { positionOf, vector } from '../poses';
+import type { Piece } from '../../domain/model';
 
 export type StickerGeometry = { face: string; geometry: BufferGeometry; center: Vector3 };
 export type PieceGeometry = { body: BufferGeometry; stickers: StickerGeometry[] };
@@ -20,19 +21,21 @@ function polygon(points: Vector3[], normal: Vector3) {
     return geometry;
 }
 
-export function createPieceGeometry(id: string, skewb: boolean): PieceGeometry {
-    const home = positionOf(id);
+export function createPieceGeometry(piece: Piece, skewb: boolean, cubieSize = 0.94): PieceGeometry {
+    const id = piece.id;
+    const positionedByScene = !!piece.position;
+    const home = positionedByScene ? new Vector3() : positionOf(id);
     const stickers: StickerGeometry[] = [];
     let body: BufferGeometry;
     if (!skewb) {
-        body = new BoxGeometry(0.94, 0.94, 0.94).translate(home.x, home.y, home.z);
-        for (const face of id) {
+        body = new BoxGeometry(cubieSize, cubieSize, cubieSize).translate(home.x, home.y, home.z);
+        for (const face of piece.stickerFaceIds) {
             const normal = vector(face);
             const tangent = Math.abs(normal.y) > 0.5 ? vector('R') : vector('U');
             const bitangent = normal.clone().cross(tangent);
-            const center = home.clone().addScaledVector(normal, 0.477);
+            const center = home.clone().addScaledVector(normal, cubieSize / 2 + 0.007);
             const points = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) =>
-                center.clone().addScaledVector(tangent, a * 0.395).addScaledVector(bitangent, b * 0.395));
+                center.clone().addScaledVector(tangent, a * cubieSize * 0.42).addScaledVector(bitangent, b * cubieSize * 0.42));
             stickers.push({face, center, geometry: polygon(points, normal)});
         }
     } else {

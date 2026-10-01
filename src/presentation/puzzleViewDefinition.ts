@@ -13,4 +13,6 @@ export type PuzzleMoveViewDefinition = {
 export type PuzzleViewDefinition = {
     readonly family: PuzzleFamily;
     readonly moves: readonly PuzzleMoveViewDefinition[];
+    readonly cubieSize?: number;
+    readonly puzzleScale?: number;
 };

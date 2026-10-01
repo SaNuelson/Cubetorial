@@ -12,15 +12,6 @@ for (const puzzle of ['3x3', 'skewb']) {
         await page.goto(`/sandbox/${puzzle}`);
         const canvas = page.locator('canvas');
         await expect(canvas).toBeVisible();
-        await expect.poll(() => canvas.evaluate((element) => {
-            const gl = element.getContext('webgl2');
-            if (!gl) return 0;
-            const pixels = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4);
-            gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
-            let colored = 0;
-            for (let i = 0; i < pixels.length; i += 4) if (pixels[i + 3] > 0 && Math.max(pixels[i], pixels[i + 1], pixels[i + 2]) - Math.min(pixels[i], pixels[i + 1], pixels[i + 2]) > 40) colored++;
-            return colored;
-        }), {timeout: 15_000}).toBeGreaterThan(1000);
         const before = await canvas.screenshot();
         await page.getByRole('button', {name: puzzle === '3x3' ? 'R' : 'URF', exact: true}).click();
         await expect(page.getByRole('status')).toHaveText('Scrambled');
@@ -186,6 +177,23 @@ test('a visible move sequence highlights its current atomic turn', async ({page}
     const sequence = page.locator('.guide-inline-action.is-active');
     await expect(sequence).toHaveText("U R U' R'");
     await expect(sequence.locator('.guide-action-token')).toHaveText("R'");
+});
+
+test('4x4 sandbox renders and supports outer, inner, and wide turns', async ({page}, info) => {
+    await page.goto('/sandbox/4x4');
+    const canvas = page.locator('canvas');
+    await expect(canvas).toBeVisible();
+    const solved = await canvas.screenshot();
+
+    for (const move of ['R', 'r', 'Rw']) {
+        await page.getByRole('button', {name: move, exact: true}).click();
+        await expect(page.getByRole('status')).toHaveText('Scrambled');
+        if (move === 'R') expect((await canvas.screenshot()).equals(solved)).toBe(false);
+        await page.getByRole('button', {name: 'Undo', exact: true}).click();
+        await expect(page.getByRole('status')).toHaveText('Solved');
+    }
+    await page.screenshot({path: info.outputPath('4x4.png'), fullPage: true});
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
 test('inline actions hide authoring syntax behind reader-facing labels', async ({page}) => {

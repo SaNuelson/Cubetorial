@@ -13,6 +13,30 @@ export const rubik3ViewDefinition: PuzzleViewDefinition = {
     ],
 };
 
+const cubeMoveViews = [
+    ['R', 'Right', [1, 0, 0], -90], ['L', 'Left', [1, 0, 0], 90],
+    ['U', 'Up', [0, 1, 0], -90], ['D', 'Down', [0, 1, 0], 90],
+    ['F', 'Front', [0, 0, 1], -90], ['B', 'Back', [0, 0, 1], 90],
+    ['r', 'Inner right', [1, 0, 0], -90], ['l', 'Inner left', [1, 0, 0], 90],
+    ['u', 'Inner up', [0, 1, 0], -90], ['d', 'Inner down', [0, 1, 0], 90],
+    ['f', 'Inner front', [0, 0, 1], -90], ['b', 'Inner back', [0, 0, 1], 90],
+    ['Rw', 'Wide right', [1, 0, 0], -90], ['Lw', 'Wide left', [1, 0, 0], 90],
+    ['Uw', 'Wide up', [0, 1, 0], -90], ['Dw', 'Wide down', [0, 1, 0], 90],
+    ['Fw', 'Wide front', [0, 0, 1], -90], ['Bw', 'Wide back', [0, 0, 1], 90],
+] as const;
+
+export const rubik4ViewDefinition: PuzzleViewDefinition = {
+    family: PuzzleFamily.Rubik4,
+    cubieSize: 0.72,
+    moves: cubeMoveViews.map(([moveNotation, title, localAxis, angleDegrees]) => ({
+        moveNotation,
+        title,
+        localPivot: [0, 0, 0],
+        localAxis,
+        angleDegrees,
+    })),
+};
+
 export const skewbViewDefinition: PuzzleViewDefinition = {
     family: PuzzleFamily.Skewb,
     moves: [

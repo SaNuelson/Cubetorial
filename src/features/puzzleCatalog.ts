@@ -1,5 +1,5 @@
-import { createRubik3Puzzle, createSkewbPuzzle } from '../domain/model';
-import { rubik3ViewDefinition, skewbViewDefinition } from '../presentation/procedural/proceduralViewDefinitions';
+import { createRubik3Puzzle, createRubik4Puzzle, createSkewbPuzzle } from '../domain/model';
+import { rubik3ViewDefinition, rubik4ViewDefinition, skewbViewDefinition } from '../presentation/procedural/proceduralViewDefinitions';
 
 export const puzzleCatalog = [
     {
@@ -8,6 +8,13 @@ export const puzzleCatalog = [
         description: 'Six faces. One familiar challenge.',
         create: createRubik3Puzzle,
         view: rubik3ViewDefinition,
+    },
+    {
+        id: '4x4',
+        name: '4x4 Cube',
+        description: 'More pieces, inner layers, and wide turns.',
+        create: createRubik4Puzzle,
+        view: rubik4ViewDefinition,
     },
     {
         id: 'skewb',
