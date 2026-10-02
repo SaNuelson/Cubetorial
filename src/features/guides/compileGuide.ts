@@ -10,6 +10,7 @@ import type { Puzzle, PuzzleState } from '../../domain/model';
 import { applySequence, type ResolvedMove, resolveMove } from '../../domain/model/sequence';
 import { piecePose, vector } from '../../presentation/poses';
 import type { PuzzleViewState } from '../../presentation/puzzleViewState';
+import { defaultHolding, heldMove, holdingFaces, rotateHolding } from '../../domain/model/holding';
 
 export type GuideBoundary = { state: PuzzleState; viewState: PuzzleViewState };
 export type CompiledBlock = {
@@ -41,12 +42,22 @@ export function resolveSelector(state: PuzzleState, selector: StickerSelector) {
 export function compileGuide(guide: Guide, puzzle: Puzzle): CompiledBlock[] {
     if (guide.family !== puzzle.id) throw new GuideError(1, `Guide requires ${guide.family}, not ${puzzle.id}.`);
     let state = puzzle.solvedState;
+    let holding = guide.holding ?? defaultHolding;
+    holdingFaces(holding);
+    const applyHeldSequence = (initial: PuzzleState, text: string) => {
+        let result = initial;
+        for (const token of text.trim().split(/\s+/).filter(Boolean)) {
+            if (/^[xyz]/.test(token)) holding = rotateHolding(holding, token);
+            else result = applySequence(result, heldMove(token, holding));
+        }
+        return result;
+    };
     let isolationSelections: StickerSelector[] | undefined;
     const blocks: CompiledBlock[] = [];
     const setup = (value: StateSetup | undefined) => {
         if (!value) return;
         try {
-            state = applySequence(value.fromSolved ? puzzle.solvedState : state, value.moves);
+            state = applyHeldSequence(value.fromSolved ? puzzle.solvedState : state, value.moves);
         } catch (error) {
             throw new GuideError(value.line, (error as Error).message);
         }
@@ -65,6 +76,7 @@ export function compileGuide(guide: Guide, puzzle: Puzzle): CompiledBlock[] {
                 highlights: [],
                 isolation: resolveIsolation(state, isolationSelections),
                 annotations: [],
+                focus: {id: holding.front, up: holding.up},
             };
             let selections: StickerSelector[] = [];
             let notes: { selector: StickerSelector; text: string }[] = [];
@@ -75,8 +87,18 @@ export function compileGuide(guide: Guide, puzzle: Puzzle): CompiledBlock[] {
                 let move: ResolvedMove | undefined;
                 try {
                     if (action.kind === 'move') {
-                        move = resolveMove(puzzle, action.notation);
-                        state = state.apply(move.move);
+                        if (/^[xyz]/.test(action.notation)) {
+                            holding = rotateHolding(holding, action.notation);
+                            focus = undefined;
+                        } else {
+                            move = resolveMove(puzzle, heldMove(action.notation, holding));
+                            state = state.apply(move.move);
+                        }
+                    }
+                    if (action.kind === 'hold') {
+                        holding = {up: action.up, front: action.front};
+                        holdingFaces(holding);
+                        focus = undefined;
                     }
                     if (action.kind === 'focus') {
                         for (const id of [action.id, action.up].filter(Boolean)) {
@@ -92,7 +114,7 @@ export function compileGuide(guide: Guide, puzzle: Puzzle): CompiledBlock[] {
                         selector: action.selector,
                         text: action.text,
                     }];
-                    let resolvedFocus = focus;
+                    let resolvedFocus = focus ?? {id: holding.front, up: holding.up};
                     if (focus && !puzzle.faces.some((face) => face.id === focus!.id)) {
                         const pieceIndex = puzzle.pieces.findIndex((piece) => piece.id === focus!.id);
                         const slotIndex = state.piecesBySlot.findIndex((placed) => placed.pieceIndex === pieceIndex);

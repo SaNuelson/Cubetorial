@@ -10,6 +10,7 @@ export type GuideActionSource = {
 export type GuideAction = (
     | { kind: 'move'; notation: string }
     | { kind: 'focus'; id: string; up?: string }
+    | { kind: 'hold'; up: string; front: string }
     | { kind: 'highlight'; selectors: StickerSelector[] }
     | { kind: 'isolation'; selectors: StickerSelector[] }
     | { kind: 'annotation'; selector: StickerSelector; text: string }
@@ -17,7 +18,7 @@ export type GuideAction = (
 export type GuideBlock = { title: string; body: string; setup?: StateSetup; actions: GuideAction[]; line: number };
 export type GuideSection = { title: string; setup?: StateSetup; nodes: GuideNode[]; line: number };
 export type GuideNode = GuideSection | GuideBlock;
-export type Guide = { guideId: string; family: string; title: string; description: string; sections: GuideSection[] };
+export type Guide = { guideId: string; family: string; title: string; description: string; sections: GuideSection[]; holding?: {up: string; front: string} };
 
 export function isGuideSection(node: GuideNode): node is GuideSection {
     return 'nodes' in node;

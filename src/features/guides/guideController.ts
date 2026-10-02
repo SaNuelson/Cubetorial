@@ -219,7 +219,7 @@ export class GuideController {
         } else {
             // Apply visual effects before waiting so the authored action remains visible on screen.
             this.publish({viewState: boundary.viewState});
-            const duration = action.kind === 'focus'
+            const duration = action.kind === 'focus' || action.kind === 'hold' || (action.kind === 'move' && /^[xyz]/.test(action.notation))
                 ? FOCUS_DURATION_SECONDS
                 : VISUAL_ACTION_DURATION_SECONDS;
             await this.delay(duration / this.session.getSnapshot().playbackRate);

@@ -23,7 +23,7 @@ export function formatSelector(selector: StickerSelector) {
     return `${selector.target === 'piece' ? '@' : ''}${selector.pattern}${selector.extra ? '~' : ''}${selector.faces.length || !selector.pattern ? ':' : ''}${selector.faces.join('')}`;
 }
 
-const actionNames = new Set(['move', 'focus', 'show', 'isolate', 'text']);
+const actionNames = new Set(['move', 'focus', 'hold', 'show', 'isolate', 'text']);
 const legacyActionNames = new Set([...actionNames, 'face']);
 
 function appendBlockText(block: GuideBlock, text: string, line: number) {
@@ -76,6 +76,11 @@ function appendBlockText(block: GuideBlock, text: string, line: number) {
                 if (parts.length > 2) throw new Error('Focus accepts a target and optional up direction.');
                 block.actions.push({kind: 'focus', id: parts[0], up: parts[1], label, line, source: sharedSource});
             }
+            if (name === 'hold') {
+                const parts = payload.split(/\s+/);
+                if (parts.length !== 2) throw new Error('Hold requires up and front faces.');
+                block.actions.push({kind: 'hold', up: parts[0], front: parts[1], label, line, source: sharedSource});
+            }
             if (name === 'show') {
                 block.actions.push({
                     kind: 'highlight',
@@ -123,6 +128,11 @@ export function parseGuide(markdown: string): Guide {
             const match = /^(\w+):\s*(.*)$/.exec(lines[index].trim());
             if (match?.[1] === 'guideId') guide.guideId = match[2];
             if (match?.[1] === 'family') guide.family = match[2];
+            if (match?.[1] === 'holding') {
+                const parts = match[2].trim().split(/\s+/);
+                if (parts.length !== 2) throw new GuideError(index + 1, 'Holding requires up and front faces.');
+                guide.holding = {up: parts[0], front: parts[1]};
+            }
             index++;
         }
         if (index === lines.length) throw new GuideError(index, 'Unclosed metadata header.');
@@ -168,6 +178,7 @@ export function parseGuide(markdown: string): Guide {
 
 export function exportGuide(guide: Guide) {
     const lines = ['---', `guideId: ${guide.guideId}`, `family: ${guide.family}`, '---', '', `# ${guide.title}`, '', guide.description, ''];
+    if (guide.holding) lines.splice(3, 0, `holding: ${guide.holding.up} ${guide.holding.front}`);
     guide.sections.forEach((section) => appendNode(lines, section, 2));
     return lines.join('\n');
 }

@@ -97,6 +97,8 @@ function formatAction(action: GuideAction) {
             return action.id.startsWith('@')
                 ? `follow piece ${action.id.slice(1)}`
                 : `face ${action.id}`;
+        case 'hold':
+            return `${action.up} up, ${action.front} front`;
         case 'highlight':
             return action.label ?? formatSelectorList(action.selectors);
         case 'isolation':

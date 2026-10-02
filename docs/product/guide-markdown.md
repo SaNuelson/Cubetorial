@@ -6,6 +6,14 @@ implemented.
 
 ## Metadata and structure
 
+Optional metadata `holding: D F` sets the canonical faces held up and front (yellow up, green front in the current
+color scheme). The two faces must be perpendicular. Without it the frame is `U F`.
+Moves and setup sequences use this frame. Inline `hold D F` changes it explicitly; `move x`, `move y`, and `move z`
+rotate the holding frame using standard cube rotation directions, with prime and half-turn suffixes supported.
+These changes persist across blocks and are restored by guide navigation. Camera orbit does not change move meanings.
+Focus targets and piece/slot selectors retain canonical identities. An empty alias can hide a holding action, for
+example `hold D F as ""`.
+
 ```markdown
 ---
 guideId: 3x3.beginner
