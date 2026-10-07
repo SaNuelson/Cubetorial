@@ -1,6 +1,7 @@
 import { createRubik3Puzzle } from '../domain/model';
 import { resolveMove } from '../domain/model/sequence';
 import { toCubieState, type CubieState } from './rubik3Adapter';
+import type { PieceGroupTable } from './pieceGroupTables';
 
 export const moveNames = ['U', 'R', 'F', 'D', 'L', 'B'].flatMap((face) => [face, `${face}2`, `${face}'`]);
 export type SearchState = Uint8Array;
@@ -44,10 +45,11 @@ export function getSearchTables(): SearchTables {
     return cached;
 }
 
-export function lowerBound(state: SearchState, tables: SearchTables) {
+export function lowerBound(state: SearchState, tables: SearchTables, groups: readonly PieceGroupTable[] = []) {
     let bound = Math.max(tables.twist[orientationIndex(state, 8, 7, 3)], tables.flip[orientationIndex(state, 28, 11, 2)]);
     for (let slot = 0; slot < 8; slot++) bound = Math.max(bound, tables.pieces[state[slot]][slot * 3 + state[8 + slot]]);
     for (let slot = 0; slot < 12; slot++) bound = Math.max(bound, tables.pieces[8 + state[16 + slot]][slot * 2 + state[28 + slot]]);
+    for (const group of groups) bound = Math.max(bound, group.distance(state));
     return bound;
 }
 

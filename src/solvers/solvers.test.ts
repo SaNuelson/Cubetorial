@@ -63,3 +63,15 @@ it('reports timeout and cancellation without claiming optimality', async () => {
     controller.abort();
     expect((await solver.solve(state, {...options, signal: controller.signal})).termination).toBe('cancelled');
 });
+
+it('reports exhausted length limits separately from the successful search', async () => {
+    const puzzle = createRubik3Puzzle();
+    const state = applySequence(puzzle.solvedState, 'R U F');
+    const progress: import('./solver').SearchProgress[] = [];
+    const result = await new OptimalSolver().solve(state, {onProgress: (entry) => progress.push(entry)});
+    expect(result.optimal).toBe(true);
+    expect(result.ruledOutThrough).toBe(2);
+    expect(result.iterations![result.iterations!.length - 1]?.status).toBe('found');
+    expect(progress.some((entry) => entry.status === 'started')).toBe(true);
+    expect(result.iterations!.every((entry) => entry.iterationElapsedMs >= 0 && entry.iterationNodes > 0)).toBe(true);
+});

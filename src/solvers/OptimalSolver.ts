@@ -2,10 +2,21 @@ import type { PuzzleState } from '../domain/model';
 import { applySequence } from '../domain/model/sequence';
 import { toCubieState } from './rubik3Adapter';
 import { applyCompact, getSearchTables, lowerBound, moveNames, pack } from './optimalTables';
-import type { Solver, SolveOptions, SolveResult } from './solver';
+import type { Solver, SolveOptions, SolveResult, SearchProgress } from './solver';
+import { preparePieceGroupTables, pieceGroupPresets, normalizeGroup, type PieceGroup } from './pieceGroupTables';
+
+export type OptimalSolverConfiguration = {pieceGroups?: readonly PieceGroup[]};
 
 export class OptimalSolver implements Solver {
     readonly name = 'optimal';
+    private readonly pieceGroups: readonly PieceGroup[];
+
+    constructor(configuration: OptimalSolverConfiguration = {}) {
+        this.pieceGroups = (configuration.pieceGroups ?? pieceGroupPresets['middle-edges']).map((group) => {
+            const normalized = normalizeGroup(group);
+            return {pieces: normalized.pieces, orientation: normalized.orientation};
+        });
+    }
 
     async solve(state: PuzzleState, options: SolveOptions = {}): Promise<SolveResult> {
         const started = performance.now();
@@ -18,22 +29,47 @@ export class OptimalSolver implements Solver {
         let termination: SolveResult['termination'] = 'completed';
         let nodes = 0;
         const tables = getSearchTables();
-        const states = Array.from({length: 21}, () => new Uint8Array(40));
-        states[0].set(initial);
-        const path: number[] = [];
-        const finish = (optimal: boolean): SolveResult => ({moves: best, optimal, termination, metric: 'HTM', elapsedMs: performance.now() - started, nodes});
         const stopped = () => {
             if (options.signal?.aborted) termination = 'cancelled';
             else if (performance.now() - started >= limit) termination = 'timeout';
             return termination !== 'completed';
         };
+        const groupTables = await preparePieceGroupTables(this.pieceGroups, tables.moves, stopped);
+        if (!groupTables) return {moves: best, optimal: false, termination, metric: 'HTM', elapsedMs: performance.now() - started, nodes};
+        const tablePreparationMs = performance.now() - started;
+        const heuristic = (state: Uint8Array) => lowerBound(state, tables, groupTables);
+        const states = Array.from({length: 21}, () => new Uint8Array(40));
+        states[0].set(initial);
+        const path: number[] = [];
+        const iterations: SearchProgress[] = [];
+        let ruledOutThrough = heuristic(initial) - 1;
+        let currentBound = 0;
+        let iterationStarted = started;
+        let iterationStartNodes = 0;
+        let lastProgress = started;
+        const report = (status: SearchProgress['status']) => {
+            const now = performance.now();
+            const progress: SearchProgress = {
+                depth: currentBound, status, nodes, iterationNodes: nodes - iterationStartNodes,
+                elapsedMs: now - started, iterationElapsedMs: now - iterationStarted,
+            };
+            if (status === 'exhausted' || status === 'found' || status === 'interrupted') iterations.push(progress);
+            options.onProgress?.(progress);
+            lastProgress = now;
+        };
+        const finish = (optimal: boolean): SolveResult => ({moves: best, optimal, termination, metric: 'HTM', elapsedMs: performance.now() - started, nodes, ruledOutThrough, iterations,
+            tablePreparationMs, patternTables: groupTables.map((table) => ({pieces: table.pieces, orientation: table.orientation, entries: table.distances.length, bytes: table.distances.byteLength})),
+        });
 
         const search = async (depth: number, bound: number, previousFace: number): Promise<boolean> => {
             nodes++;
-            if ((nodes & 2047) === 0) await new Promise<void>((resolve) => setTimeout(resolve, 0));
+            if ((nodes & 2047) === 0) {
+                if (performance.now() - lastProgress >= 10_000) report('searching');
+                await new Promise<void>((resolve) => setTimeout(resolve, 0));
+            }
             if (stopped()) return false;
             const current = states[depth];
-            if (depth + lowerBound(current, tables) > bound) return false;
+            if (depth + heuristic(current) > bound) return false;
             if (isSolved(current)) {
                 best = path.map((index) => moveNames[index]);
                 return true;
@@ -52,13 +88,18 @@ export class OptimalSolver implements Solver {
             return false;
         };
 
-        for (let bound = lowerBound(initial, tables); bound <= (best ? Math.min(best.length, 20) : 20); bound++) {
+        for (let bound = heuristic(initial); bound <= (best ? Math.min(best.length, 20) : 20); bound++) {
             if (isSolved(initial)) { best = []; return finish(true); }
             if (stopped()) return finish(false);
-            options.onProgress?.({depth: bound, nodes});
+            currentBound = bound;
+            iterationStarted = performance.now();
+            iterationStartNodes = nodes;
+            report('started');
             if (best && bound === best.length) return finish(true);
-            if (await search(0, bound, -1)) return finish(true);
-            if (termination !== 'completed') return finish(false);
+            if (await search(0, bound, -1)) { report('found'); return finish(true); }
+            if (termination !== 'completed') { report('interrupted'); return finish(false); }
+            ruledOutThrough = bound;
+            report('exhausted');
         }
         throw new Error('Valid 3x3 state unexpectedly exceeded the 20-move HTM bound.');
     }
