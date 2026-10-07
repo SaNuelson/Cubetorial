@@ -248,6 +248,38 @@ Use \`move U\`.
     expect(session.getSnapshot().state.piecesBySlot).toEqual(blocks[0].boundaries[1].state.piecesBySlot);
 });
 
+it('animates previous actions including half turns and respects navigation cancellation', async () => {
+    const guide = parseGuide(`---
+family: Rubik3
+---
+# Reverse actions
+## Section
+### Block
+Use \`move R U2\`.
+`);
+    const session = new PuzzleSession(createRubik3Puzzle());
+    const blocks = compileGuide(guide, session.puzzle);
+    const controller = new GuideController(session, blocks, async () => undefined);
+    controller.seek(0, 2);
+
+    const backwards = controller.previous();
+    expect(controller.getSnapshot()).toMatchObject({action: 1, playing: false, busy: true});
+    expect(session.getSnapshot().transition?.action).toMatchObject({base: 'U', turns: -2});
+    session.tick(2);
+    await backwards;
+    expect(session.getSnapshot().state.piecesBySlot).toEqual(blocks[0].boundaries[1].state.piecesBySlot);
+    expect(controller.getSnapshot().busy).toBe(false);
+
+    const cancelled = controller.previous();
+    expect(session.getSnapshot().transition?.action).toMatchObject({base: 'R', turns: -1});
+    session.tick(0.1);
+    controller.seek(0, 2);
+    await cancelled;
+    expect(controller.getSnapshot()).toMatchObject({action: 2, busy: false});
+    expect(session.getSnapshot().transition).toBeUndefined();
+    expect(session.getSnapshot().state.piecesBySlot).toEqual(blocks[0].boundaries[2].state.piecesBySlot);
+});
+
 it('holds a focus action on screen before starting the following move', async () => {
     const guide = parseGuide(`---
 family: Rubik3

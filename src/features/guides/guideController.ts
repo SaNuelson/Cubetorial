@@ -116,8 +116,28 @@ export class GuideController {
         return this.pending;
     }
 
-    previous() {
-        this.seek(this.snapshot.block, this.snapshot.action - 1);
+    previous(): Promise<void> {
+        const {block, action} = this.snapshot;
+        if (action === 0) {
+            this.seek(block, 0);
+            return Promise.resolve();
+        }
+
+        const generation = ++this.generation;
+        const previousAction = action - 1;
+        const destination = this.blocks[block].boundaries[previousAction];
+        // Cancel unfinished playback at its committed boundary before reversing an action.
+        this.pending = undefined;
+        this.session.replace(this.blocks[block].boundaries[action].state);
+        this.publish({
+            action: previousAction,
+            playing: false,
+            busy: true,
+            viewState: destination.viewState,
+            revision: this.snapshot.revision + 1,
+        });
+        this.pending = this.executePreviousAction(block, previousAction, generation);
+        return this.pending;
     }
 
     replay() {
@@ -206,6 +226,23 @@ export class GuideController {
     private hasNextAction() {
         const block = this.blocks[this.snapshot.block];
         return this.snapshot.action < block.moves.length;
+    }
+
+    private async executePreviousAction(blockIndex: number, actionIndex: number, generation: number) {
+        const block = this.blocks[blockIndex];
+        const move = block.moves[actionIndex];
+        if (move) {
+            await this.session.play(reverseMove(move), false);
+        } else {
+            const action = block.block.actions[actionIndex];
+            const duration = action.kind === 'focus' || action.kind === 'hold' || (action.kind === 'move' && /^[xyz]/.test(action.notation))
+                ? FOCUS_DURATION_SECONDS
+                : VISUAL_ACTION_DURATION_SECONDS;
+            await this.delay(duration / this.session.getSnapshot().playbackRate);
+        }
+        if (generation !== this.generation) return;
+        this.pending = undefined;
+        this.publish({busy: false});
     }
 
     private async executeAction(blockIndex: number, actionIndex: number, generation: number) {

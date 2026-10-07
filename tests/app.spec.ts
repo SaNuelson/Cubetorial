@@ -210,6 +210,27 @@ test('inline actions hide authoring syntax behind reader-facing labels', async (
     await expect(activeBlock).not.toContainText('@URF');
 });
 
+test('previous action visibly animates an inverse turn', async ({page}) => {
+    await page.goto('/guides/3x3/first-moves');
+    await openSection(page, 'Pieces and places');
+    await page.getByRole('button', {name: 'Next block', exact: true}).click();
+    await expect(page.getByRole('status')).toContainText('Action 2 of 2');
+    await expect(page.getByRole('button', {name: 'Pause', exact: true})).not.toBeVisible();
+    await page.getByRole('button', {name: 'Previous action', exact: true}).click();
+    await expect(page.getByRole('button', {name: 'Next action', exact: true})).toBeDisabled();
+    const distinctFrames = await page.locator('canvas').evaluate(async (canvas) => {
+        const frames = new Set<string>();
+        for (let index = 0; index < 12; index++) {
+            await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+            frames.add(canvas.toDataURL());
+        }
+        return frames.size;
+    });
+    expect(distinctFrames).toBeGreaterThan(1);
+    await expect(page.getByRole('button', {name: 'Next action', exact: true})).toBeEnabled();
+    await expect(page.getByRole('status')).toContainText('Action 1 of 2');
+});
+
 test('the beginner guide exposes every phase and keeps algorithms visible', async ({page}) => {
     await page.goto('/guides/3x3/beginner');
     await expect(page.getByRole('status')).toContainText('Block 1 of 33');

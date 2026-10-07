@@ -35,7 +35,7 @@ export function PlaybackControls({controller, snapshot, onNavigate}: PlaybackCon
                 <IconButton
                     label="Previous action"
                     disabled={!canGoBack}
-                    onClick={() => controller.previous()}
+                    onClick={() => void controller.previous()}
                 >
                     <ChevronLeft/>
                 </IconButton>
