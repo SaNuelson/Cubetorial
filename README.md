@@ -37,6 +37,9 @@ thumbnails from the actual models with `node tools/render-thumbnails.mjs` while 
 
 ## Documentation
 
+The [guide authoring kit](tools/guide-kit/README.md) generates exact 3x3 setup scrambles and bridges between states
+using two-phase or bounded optimal search. It runs separately from the app.
+
 Use [TODO.md](TODO.md) for ideas, agreed tasks, and changes awaiting review.
 
 Start with the [documentation index](docs/index.md)

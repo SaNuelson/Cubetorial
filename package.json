@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "guide-kit": "tsx tools/guide-kit/cli.ts",
     "dev": "react-router dev --host 127.0.0.1",
     "dev:lan": "react-router dev --host 0.0.0.0 --port 5174",
     "build": "react-router typegen && tsc --noEmit && react-router build",
@@ -17,6 +18,7 @@
     "@react-router/serve": "^7.18.1",
     "@react-three/drei": "^9.122.0",
     "@react-three/fiber": "^8.18.0",
+    "cubejs": "1.1.0",
     "isbot": "^5",
     "lucide-react": "^1.48.0",
     "react": "^18.3.1",
@@ -36,6 +38,7 @@
     "@vitejs/plugin-react": "^4.3.4",
     "eslint": "^10.11.0",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "tsx": "^4.23.15",
     "typescript": "^5.6.3",
     "typescript-eslint": "^8.70.1",
     "vite": "^6.0.7",
