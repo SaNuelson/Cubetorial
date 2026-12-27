@@ -29,6 +29,19 @@ connection.
 `npm run build` generates route types, checks TypeScript, and builds the app. `npm run preview` serves `build/client`.
 Deploy that directory with SPA fallback to `index.html` for deep links.
 
+### GitHub Pages
+
+The [Pages workflow](.github/workflows/pages.yml) runs the unit tests, lint, TypeScript build and a Chromium smoke
+test against the compiled app. Only successful builds on `main` are deployed; pull requests run checks without
+publishing. GitHub Pages needs to be enabled once under **Settings → Pages → Source → GitHub Actions**.
+
+The default development URL stays at `/`. The workflow sets `CUBETORIAL_BASE_PATH=/Cubetorial/` for the
+repository-specific URL (both the router and asset paths). It copies `index.html` to `404.html` so direct links and
+reloads work on static hosting; these initial deep-link requests return HTTP 404 before the client router renders
+the requested page. A root custom domain would need the base set to `/` instead.
+
+Expected site: <https://sanuelson.github.io/Cubetorial/>.
+
 `npm test` runs unit tests; `npm run lint` checks the source. `npm run test:e2e` runs desktop and phone tests using
 installed Microsoft Edge, starting a LAN server if necessary. Screenshots go to the ignored `test-results/` directory.
 

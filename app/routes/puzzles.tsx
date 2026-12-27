@@ -17,7 +17,7 @@ export default function Puzzles() {
         <p className="eyebrow">{mode}</p><h1>Choose a puzzle</h1>
         <div className="puzzle-list">{puzzles.map((entry) => <Link className="puzzle-entry" key={entry.id}
                                                                    to={`/${mode}/${entry.id}`}>
-            <img className="puzzle-thumbnail" src={`/images/${entry.id}.png`} alt={entry.name} width={608}
+            <img className="puzzle-thumbnail" src={`${import.meta.env.BASE_URL}images/${entry.id}.png`} alt={entry.name} width={608}
                  height={490}/>
             <div><h2>{entry.name}</h2><p>{entry.description}</p></div>
             <ArrowUpRight/>
